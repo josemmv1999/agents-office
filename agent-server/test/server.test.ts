@@ -1,11 +1,12 @@
 import type { Server } from 'node:http';
+import type { OfficeSnapshot } from '@agent-office/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { startServer } from '../src/server.ts';
 
 const servers: Server[] = [];
 
-async function start() {
-  const server = await startServer(0, { allowedOrigins: ['https://office.example'] });
+async function start(getOffice: () => Promise<OfficeSnapshot> = async () => ({ floors: [], agents: [], updatedAt: 1 })) {
+  const server = await startServer(0, { allowedOrigins: ['https://office.example'], getOffice });
   servers.push(server);
   const address = server.address();
   if (address === null || typeof address === 'string') throw new Error('Expected TCP address');
@@ -49,5 +50,16 @@ describe('agent-server', () => {
   it('returns not-found for an unknown route', async () => {
     const { url } = await start();
     expect(await health(url, undefined, '/api/unknown')).toEqual({ status: 404, body: { error: 'not-found' } });
+  });
+  it('returns the office snapshot', async () => {
+    const snapshot: OfficeSnapshot = { floors: [], agents: [], updatedAt: 1 };
+    const { url } = await start(async () => snapshot);
+    expect(await health(url, undefined, '/api/office')).toEqual({ status: 200, body: snapshot });
+  });
+  it('returns a cli error when the office snapshot fails', async () => {
+    const { url } = await start(async () => {
+      throw new Error('boom');
+    });
+    expect(await health(url, undefined, '/api/office')).toEqual({ status: 502, body: { error: 'cli' } });
   });
 });

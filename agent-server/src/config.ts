@@ -4,7 +4,7 @@ import type { Department } from '@agent-office/shared';
 
 export type DepartmentConfig = Department & { path: string };
 export interface FloorConfig { id: string; name: string; departments: DepartmentConfig[] }
-export interface AppConfig { port: number; allowedOrigins: string[]; floors: FloorConfig[] }
+export interface AppConfig { port: number; allowedOrigins: string[]; claudePath: string; floors: FloorConfig[] }
 export class ConfigError extends Error {
   constructor(errors: string[]) {
     super(`Invalid config:\n- ${errors.join('\n- ')}`);
@@ -55,15 +55,15 @@ function parseName(value: unknown, label: string, errors: string[]): string | nu
   errors.push(`${label} must be a non-empty string`);
   return null;
 }
-function parsePath(value: unknown, label: string, errors: string[]): string | null {
+function parsePath(value: unknown, label: string, kind: 'file' | 'directory', errors: string[]): string | null {
   if (typeof value !== 'string' || !isAbsolute(value)) {
     errors.push(`${label} must be an absolute path`);
     return null;
   }
   try {
-    if (statSync(value).isDirectory()) return value;
+    if (kind === 'file' ? statSync(value).isFile() : statSync(value).isDirectory()) return value;
   } catch {}
-  errors.push(`${label} does not exist or is not a directory`);
+  errors.push(`${label} does not exist or is not a ${kind}`);
   return null;
 }
 function parseDepartment(value: unknown, label: string, ids: Set<string>, errors: string[]): DepartmentConfig | null {
@@ -73,7 +73,7 @@ function parseDepartment(value: unknown, label: string, ids: Set<string>, errors
   }
   const id = parseSlug(value.id, `${label}.id`, ids, errors);
   const name = parseName(value.name, `${label}.name`, errors);
-  const path = parsePath(value.path, `${label}.path`, errors);
+  const path = parsePath(value.path, `${label}.path`, 'directory', errors);
   return id === null || name === null || path === null ? null : { id, name, path };
 }
 function parseFloor(value: unknown, label: string, floorIds: Set<string>, roomIds: Set<string>, errors: string[]): FloorConfig | null {
@@ -99,6 +99,7 @@ export function validateConfig(value: unknown): AppConfig {
   const errors: string[] = [];
   const port = parsePort(value.port, errors);
   const allowedOrigins = parseOrigins(value.allowedOrigins, errors);
+  const claudePath = parsePath(value.claudePath, 'claudePath', 'file', errors);
   if (!Array.isArray(value.floors)) throw new ConfigError([...errors, 'floors must be an array']);
   const floorIds = new Set<string>();
   const roomIds = new Set<string>();
@@ -107,8 +108,8 @@ export function validateConfig(value: unknown): AppConfig {
     const parsed = parseFloor(floor, `floors[${index}]`, floorIds, roomIds, errors);
     if (parsed !== null) floors.push(parsed);
   });
-  if (port === null || allowedOrigins === null || errors.length > 0) throw new ConfigError(errors);
-  return { port, allowedOrigins, floors };
+  if (port === null || allowedOrigins === null || claudePath === null || errors.length > 0) throw new ConfigError(errors);
+  return { port, allowedOrigins, claudePath, floors };
 }
 export function loadConfig(filePath: string): AppConfig {
   let raw: string;

@@ -1,12 +1,14 @@
 import { fileURLToPath } from 'node:url';
 import { ConfigError, loadConfig } from './config.ts';
+import { createOfficeService } from './office.ts';
 import { HOST, startServer } from './server.ts';
 
 const defaultConfig = fileURLToPath(new URL('../config.local.json', import.meta.url));
 
 try {
   const config = loadConfig(process.env.AGENT_OFFICE_CONFIG ?? defaultConfig);
-  await startServer(config.port, { allowedOrigins: config.allowedOrigins });
+  const office = createOfficeService({ claudePath: config.claudePath, floors: config.floors });
+  await startServer(config.port, { allowedOrigins: config.allowedOrigins, getOffice: office.getSnapshot });
   console.log(`agent-server listening on http://${HOST}:${config.port}`);
 } catch (error) {
   if (error instanceof ConfigError) console.error(error.message);

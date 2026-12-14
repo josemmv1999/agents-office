@@ -90,14 +90,28 @@ export interface ApiError { error: 'cli' | 'pc-offline' | 'origin' | 'not-found'
 
 ### Lo que devuelve el CLI
 
-`claude agents --json --all` devuelve un array. Según la [documentación de agent view](https://code.claude.com/docs/en/agent-view), cada entrada trae siempre `cwd`, `kind` y `startedAt`; las de segundo plano añaden `id` y `state`; `name`, `sessionId`, `pid`, `status` y `waitingFor` son opcionales. `waitingFor` va ligado a `status: 'waiting'` y puede valer `permission prompt`, `input needed`, `sandbox request`, `worker request` o `dialog open`. Los nombres exactos se comprueban con una salida real antes de tipar.
+`claude agents --json --all` devuelve un array, comprobado con una salida real el 14/12/2026 y con la [documentación de agent view](https://code.claude.com/docs/en/agent-view):
+
+- Siempre: `cwd` (en Windows, con barras invertidas), `kind` (`interactive` o `background`) y `startedAt` (ms Unix).
+- Solo en segundo plano: `id` (id corto, el de `claude attach`) y `state`, que vale `working`, `blocked`, `done`, `failed` o `stopped`: los mismos valores que `AgentState`.
+- Mientras el proceso vive: `pid` y `status` (`busy`, `waiting` o `idle`). Una sesión terminada ya no los trae.
+- Con `status: 'waiting'`: `waitingFor`, que puede valer `permission prompt`, `input needed`, `sandbox request`, `worker request` o `dialog open`.
+- Opcionales: `sessionId` y `name`.
+
+Ejemplo real de una sesión en segundo plano terminada:
+
+```json
+{ "id": "0e92924f", "cwd": "C:\\Users\\usuario\\proyectos\\agents-office", "kind": "background", "startedAt": 1797280833462, "sessionId": "0e92924f-25c9-4af3-9ab7-e9b42e9e53a8", "name": "revisor", "state": "done" }
+```
+
+Una entrada con un `state` que no está en esa lista se descarta. `waitingFor` solo se copia al `Agent` si viene como texto; si no, `null`.
 
 ## agent-server (PC)
 
 agent-server traduce la salida del CLI de Claude a un `OfficeSnapshot` y mantiene el PC despierto mientras algún agente trabaja. Es de solo lectura en la fase 1.
 
 1. **Configuración local** (fuera de git): plantas y, en cada una, departamentos con `{ id, name, path }`. Al arrancar se valida: `id` en formato slug y sin repetir, `path` absoluto y existente. Si algo falla, el servidor no arranca.
-2. **Módulo CLI**, el único que llama a `claude`: `execFile('claude', ['agents', '--json', '--all'], { shell: false, timeout })`. La salida se parsea como `unknown` y se valida con type guards; lo que no encaja se descarta.
+2. **Módulo CLI**, el único que llama a `claude`: `execFile(claudePath, ['agents', '--json', '--all'], { shell: false, timeout })`. En Windows, `claude` es un `.cmd` de npm que `execFile` sin shell no puede lanzar, así que la configuración local lleva `claudePath`: la ruta absoluta del ejecutable real (por ejemplo `…\node_modules\@anthropic-ai\claude-code\bin\claude.exe`), validada al arrancar como fichero existente. La salida se parsea como `unknown` y se valida con type guards; lo que no encaja se descarta.
 3. **Filtro**: solo `kind === 'background'`.
 4. **Del agente a la sala**: se normalizan las rutas (barras, mayúsculas y minúsculas en Windows, `path.resolve`). Un `cwd` igual a la ruta de un departamento o dentro de ella pertenece a ese departamento; si encajan varios, gana la ruta más larga. Esto cubre los worktrees en `.claude/worktrees/`. Un agente fuera de todos los departamentos se ignora.
 5. **Caché**: una sola llamada al CLI a la vez; el resultado se reutiliza unos 3 s para que varias pestañas no lancen varios procesos.
@@ -214,7 +228,7 @@ Antes de programar la fase 1 quedan tres cosas por comprobar; el resto pertenece
 
 ### Antes de la fase 1
 
-- [ ] Sacar una salida real de `claude agents --json --all` y confirmar los nombres de los campos antes de tipar.
+- [x] Sacar una salida real de `claude agents --json --all` y confirmar los nombres de los campos antes de tipar.
 - [ ] Cómo pedir a Windows que no se suspenda desde Node. La vía habitual es un proceso hijo de PowerShell con un script fijo que llama a `SetThreadExecutionState` y se cierra al terminar. Consultar la documentación de Microsoft antes de usarlo.
 - [ ] Cómo arranca el gateway solo en la Raspberry (por ejemplo, un servicio de systemd).
 
