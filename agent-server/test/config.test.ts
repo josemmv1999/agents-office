@@ -12,9 +12,7 @@ function validConfig() {
   const departments = [{ id: 'web', name: 'Web', path: dir }];
   return { port: 4310, allowedOrigins: ['https://office.example'], floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments }] };
 }
-
 type Config = ReturnType<typeof validConfig>;
-
 const invalidTopLevel: [string, Record<string, unknown>, RegExp][] = [
   ['port below 1', { port: 0 }, /port/],
   ['port above 65535', { port: 65536 }, /port/],
@@ -23,10 +21,15 @@ const invalidTopLevel: [string, Record<string, unknown>, RegExp][] = [
   ['empty allowedOrigins', { allowedOrigins: [] }, /at least one/],
   ['invalid origin', { allowedOrigins: ['not-a-url'] }, /valid origin/],
   ['origin with path', { allowedOrigins: ['https://office.example/api'] }, /valid origin/],
+  ['departments not an array', { floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments: {} }] }, /departments/],
+  ['floor not an object', { floors: [null] }, /must be an object/],
+  ['department not an object', { floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments: [null] }] }, /must be an object/],
 ];
 const invalidChanges: [string, (config: Config) => void, RegExp][] = [
   ['non-slug floor id', (c) => { c.floors[0]!.id = 'Opo Planner'; }, /slug/],
   ['non-slug department id', (c) => { c.floors[0]!.departments[0]!.id = 'Web_1'; }, /slug/],
+  ['blank floor name', (c) => { c.floors[0]!.name = ''; }, /non-empty/],
+  ['blank department name', (c) => { c.floors[0]!.departments[0]!.name = '   '; }, /non-empty/],
   ['duplicate floor id', (c) => { c.floors.push({ id: 'opoplanner', name: 'Other', departments: [] }); }, /duplicated/],
   ['duplicate department id across floors', (c) => { c.floors.push({ id: 'other', name: 'Other', departments: [{ ...c.floors[0]!.departments[0]!, id: 'web' }] }); }, /duplicated/],
   ['relative path', (c) => { c.floors[0]!.departments[0]!.path = 'relative/path'; }, /absolute path/],
@@ -64,7 +67,6 @@ describe('loadConfig', () => {
     writeFileSync(file, JSON.stringify(validConfig()));
     expect(loadConfig(file)).toEqual(validConfig());
   });
-
   it.each(invalidFiles)('rejects %s', (label, contents, message) => {
     const file = join(dir, `${label}.json`);
     if (contents !== undefined) writeFileSync(file, contents);

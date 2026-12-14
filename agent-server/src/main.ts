@@ -1,11 +1,18 @@
+import { fileURLToPath } from 'node:url';
 import { ConfigError, loadConfig } from './config.ts';
 import { HOST, startServer } from './server.ts';
 
+const defaultConfig = fileURLToPath(new URL('../config.local.json', import.meta.url));
+
 try {
-  const config = loadConfig(process.env.AGENT_OFFICE_CONFIG ?? 'config.local.json');
+  const config = loadConfig(process.env.AGENT_OFFICE_CONFIG ?? defaultConfig);
   await startServer(config.port, { allowedOrigins: config.allowedOrigins });
   console.log(`agent-server listening on http://${HOST}:${config.port}`);
 } catch (error) {
-  console.error(error instanceof ConfigError ? error.message : 'Cannot start agent-server');
+  if (error instanceof ConfigError) console.error(error.message);
+  else {
+    const code = typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string' ? error.code : null;
+    console.error(code ? `Cannot start agent-server: ${code}` : 'Cannot start agent-server');
+  }
   process.exit(1);
 }

@@ -3,29 +3,23 @@ import { isAbsolute } from 'node:path';
 import type { Department } from '@agent-office/shared';
 
 export type DepartmentConfig = Department & { path: string };
-
 export interface FloorConfig { id: string; name: string; departments: DepartmentConfig[] }
 export interface AppConfig { port: number; allowedOrigins: string[]; floors: FloorConfig[] }
-
 export class ConfigError extends Error {
   constructor(errors: string[]) {
     super(`Invalid config:\n- ${errors.join('\n- ')}`);
     this.name = 'ConfigError';
   }
 }
-
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-
 function parsePort(value: unknown, errors: string[]): number | null {
   if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 65535) return value;
   errors.push('port must be an integer between 1 and 65535');
   return null;
 }
-
 function isValidOrigin(value: unknown): value is string {
   if (typeof value !== 'string') return false;
   try {
@@ -35,7 +29,6 @@ function isValidOrigin(value: unknown): value is string {
     return false;
   }
 }
-
 function parseOrigins(value: unknown, errors: string[]): string[] | null {
   if (!Array.isArray(value) || value.length === 0) {
     errors.push('allowedOrigins must be an array with at least one origin');
@@ -48,7 +41,6 @@ function parseOrigins(value: unknown, errors: string[]): string[] | null {
   });
   return origins;
 }
-
 function parseSlug(value: unknown, label: string, seen: Set<string>, errors: string[]): string | null {
   if (typeof value !== 'string' || !SLUG.test(value)) errors.push(`${label} must be a slug`);
   else if (seen.has(value)) errors.push(`${label} "${value}" is duplicated`);
@@ -58,13 +50,11 @@ function parseSlug(value: unknown, label: string, seen: Set<string>, errors: str
   }
   return null;
 }
-
 function parseName(value: unknown, label: string, errors: string[]): string | null {
   if (typeof value === 'string' && value.trim().length > 0) return value;
   errors.push(`${label} must be a non-empty string`);
   return null;
 }
-
 function parsePath(value: unknown, label: string, errors: string[]): string | null {
   if (typeof value !== 'string' || !isAbsolute(value)) {
     errors.push(`${label} must be an absolute path`);
@@ -76,7 +66,6 @@ function parsePath(value: unknown, label: string, errors: string[]): string | nu
   errors.push(`${label} does not exist or is not a directory`);
   return null;
 }
-
 function parseDepartment(value: unknown, label: string, ids: Set<string>, errors: string[]): DepartmentConfig | null {
   if (!isRecord(value)) {
     errors.push(`${label} must be an object`);
@@ -87,7 +76,6 @@ function parseDepartment(value: unknown, label: string, ids: Set<string>, errors
   const path = parsePath(value.path, `${label}.path`, errors);
   return id === null || name === null || path === null ? null : { id, name, path };
 }
-
 function parseFloor(value: unknown, label: string, floorIds: Set<string>, roomIds: Set<string>, errors: string[]): FloorConfig | null {
   if (!isRecord(value)) {
     errors.push(`${label} must be an object`);
@@ -106,7 +94,6 @@ function parseFloor(value: unknown, label: string, floorIds: Set<string>, roomId
   });
   return id === null || name === null ? null : { id, name, departments };
 }
-
 export function validateConfig(value: unknown): AppConfig {
   if (!isRecord(value)) throw new ConfigError(['config must be an object']);
   const errors: string[] = [];
@@ -123,7 +110,6 @@ export function validateConfig(value: unknown): AppConfig {
   if (port === null || allowedOrigins === null || errors.length > 0) throw new ConfigError(errors);
   return { port, allowedOrigins, floors };
 }
-
 export function loadConfig(filePath: string): AppConfig {
   let raw: string;
   try {
