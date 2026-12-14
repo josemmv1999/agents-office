@@ -1,14 +1,22 @@
 import { fileURLToPath } from 'node:url';
 import { ConfigError, loadConfig } from './config.ts';
+import { createKeepAwake } from './keep-awake.ts';
 import { createOfficeService } from './office.ts';
 import { HOST, startServer } from './server.ts';
 
 const defaultConfig = fileURLToPath(new URL('../config.local.json', import.meta.url));
+const POLL_INTERVAL_MS = 30_000;
 
 try {
   const config = loadConfig(process.env.AGENT_OFFICE_CONFIG ?? defaultConfig);
-  const office = createOfficeService({ claudePath: config.claudePath, floors: config.floors });
+  const keepAwake = createKeepAwake();
+  const office = createOfficeService({ claudePath: config.claudePath, floors: config.floors, keepAwake });
   await startServer(config.port, { allowedOrigins: config.allowedOrigins, getOffice: office.getSnapshot });
+  const poll = () => {
+    office.getSnapshot().catch(() => console.error('Office poll failed'));
+  };
+  poll();
+  setInterval(poll, POLL_INTERVAL_MS);
   console.log(`agent-server listening on http://${HOST}:${config.port}`);
 } catch (error) {
   if (error instanceof ConfigError) console.error(error.message);

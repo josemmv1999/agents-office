@@ -1,10 +1,12 @@
 import { resolve } from 'node:path';
+import type { Agent } from '@agent-office/shared';
 import { describe, expect, it } from 'vitest';
 import type { FloorConfig } from '../src/config.ts';
 import { createOfficeService } from '../src/office.ts';
 
 const web = resolve('projects', 'web');
 const floors: FloorConfig[] = [{ id: 'f', name: 'Floor', departments: [{ id: 'web', name: 'Web', path: web }] }];
+const keepAwake = { update: () => {} };
 const raw = JSON.stringify([
   { id: 'a', cwd: web, kind: 'background', startedAt: 10, state: 'working', name: 'agent' },
   { id: 'i', cwd: web, kind: 'interactive', startedAt: 11, state: 'working' },
@@ -17,6 +19,7 @@ describe('createOfficeService', () => {
     const service = createOfficeService({
       claudePath: 'claude.exe',
       floors,
+      keepAwake,
       runCli: async () => {
         calls += 1;
         return raw;
@@ -42,6 +45,7 @@ describe('createOfficeService', () => {
     const service = createOfficeService({
       claudePath: 'claude.exe',
       floors,
+      keepAwake,
       runCli: () => {
         calls += 1;
         return new Promise<string>((resolve) => {
@@ -62,6 +66,7 @@ describe('createOfficeService', () => {
     const service = createOfficeService({
       claudePath: 'claude.exe',
       floors,
+      keepAwake,
       runCli: async () => {
         calls += 1;
         if (calls === 1) throw new Error('boom');
@@ -71,5 +76,26 @@ describe('createOfficeService', () => {
     await expect(service.getSnapshot()).rejects.toThrow();
     expect((await service.getSnapshot()).agents).toHaveLength(1);
     expect(calls).toBe(2);
+  });
+
+  it('updates keep-awake after a successful query and not after a failure', async () => {
+    const updates: (readonly Agent[])[] = [];
+    let fail = true;
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      floors,
+      keepAwake: { update: (agents) => updates.push(agents) },
+      runCli: async () => {
+        if (fail) {
+          fail = false;
+          throw new Error('boom');
+        }
+        return raw;
+      },
+    });
+    await expect(service.getSnapshot()).rejects.toThrow();
+    expect(updates).toEqual([]);
+    const snapshot = await service.getSnapshot();
+    expect(updates).toEqual([snapshot.agents]);
   });
 });
