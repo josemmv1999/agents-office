@@ -10,7 +10,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function validConfig() {
   const departments = [{ id: 'web', name: 'Web', path: dir }];
-  return { port: 4310, allowedOrigins: ['https://office.example'], floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments }] };
+  return { port: 4310, allowedOrigins: ['https://office.example'], claudePath: join(dir, 'file.txt'), floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments }] };
 }
 type Config = ReturnType<typeof validConfig>;
 const invalidTopLevel: [string, Record<string, unknown>, RegExp][] = [
@@ -21,6 +21,9 @@ const invalidTopLevel: [string, Record<string, unknown>, RegExp][] = [
   ['empty allowedOrigins', { allowedOrigins: [] }, /at least one/],
   ['invalid origin', { allowedOrigins: ['not-a-url'] }, /valid origin/],
   ['origin with path', { allowedOrigins: ['https://office.example/api'] }, /valid origin/],
+  ['relative claudePath', { claudePath: 'claude.exe' }, /absolute path/],
+  ['missing claudePath', { claudePath: join(dir, 'missing.exe') }, /not a file/],
+  ['directory claudePath', { claudePath: dir }, /not a file/],
   ['departments not an array', { floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments: {} }] }, /departments/],
   ['floor not an object', { floors: [null] }, /must be an object/],
   ['department not an object', { floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments: [null] }] }, /must be an object/],
