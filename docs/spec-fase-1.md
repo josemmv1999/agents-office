@@ -115,10 +115,18 @@ agent-server traduce la salida del CLI de Claude a un `OfficeSnapshot` y mantien
 3. **Filtro**: solo `kind === 'background'`.
 4. **Del agente a la sala**: se normalizan las rutas (barras, mayúsculas y minúsculas en Windows, `path.resolve`). Un `cwd` igual a la ruta de un departamento o dentro de ella pertenece a ese departamento; si encajan varios, gana la ruta más larga. Esto cubre los worktrees en `.claude/worktrees/`. Un agente fuera de todos los departamentos se ignora.
 5. **Caché**: una sola llamada al CLI a la vez; el resultado se reutiliza unos 3 s para que varias pestañas no lancen varios procesos.
-6. **Mantener despierto**: tras cada consulta, si hay algún agente en `working`, se pide a Windows que no se suspenda; si no queda ninguno, se retira. `blocked` no cuenta: el agente espera a la persona y puede pausarse. El mecanismo está sin verificar (ver la última sección).
+6. **Mantener despierto**: agent-server consulta el CLI por su cuenta cada 30 s, aunque nadie tenga la web abierta, y reutiliza la caché del punto 5. Si hay algún agente en `working`, pide a Windows que no se suspenda; si no queda ninguno, retira la petición. `blocked` no cuenta: el agente espera a la persona y puede pausarse. Si la consulta falla, se mantiene lo que hubiera. Mecanismo, comprobado en el PC el 15/12/2026:
+   - Un módulo propio lanza `powershell.exe` con `spawn`, `shell: false`, `windowsHide: true` y argumentos fijos: `-NoLogo -NoProfile -NonInteractive -Command <script>`. El script es una constante del código, sin nada que venga de fuera:
+     ```powershell
+     $ErrorActionPreference = 'Stop'; Add-Type -Namespace AgentOffice -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'; if ([AgentOffice.Power]::SetThreadExecutionState([uint32]'0x80000001') -eq 0) { exit 1 }; [Console]::Out.WriteLine('ready'); [void][Console]::In.ReadToEnd()
+     ```
+   - `0x80000001` es `ES_CONTINUOUS | ES_SYSTEM_REQUIRED`: impide la suspensión por inactividad, pero no la que pide la persona (botón, menú Inicio). La pantalla puede apagarse. Sin `ES_DISPLAY_REQUIRED` ni `ES_AWAYMODE_REQUIRED`.
+   - La petición dura lo que vive el proceso hijo, que se queda esperando en su stdin. Para retirarla, agent-server cierra el stdin y el hijo termina. Si agent-server se cae, el stdin se cierra solo y el hijo termina también: nunca queda el PC despierto por un proceso huérfano.
+   - Como mucho un proceso hijo a la vez. Si el hijo muere solo o no escribe `ready`, se registra y se vuelve a intentar en la siguiente consulta.
+   - En otro sistema que no sea Windows, el módulo no hace nada.
 7. **Red**: escucha en `127.0.0.1`, rechaza `Origin` no permitido y se publica con `tailscale serve`.
 
-Tests con Vitest: validación de la configuración, parseo del JSON (entradas buenas, malas y vacías), asignación de rutas (prefijos parecidos como `web` y `web-old`, mayúsculas, worktrees), filtro de interactivas, rechazo de `Origin` y la lógica de mantener despierto con el proceso falseado.
+Tests con Vitest: validación de la configuración, parseo del JSON (entradas buenas, malas y vacías), asignación de rutas (prefijos parecidos como `web` y `web-old`, mayúsculas, worktrees), filtro de interactivas, rechazo de `Origin` y la lógica de mantener despierto con el proceso falseado: se pide al pasar a `working`, no se lanza un segundo hijo, se retira cuando ya no queda ninguno y se reintenta si el hijo muere.
 
 ## gateway (Raspberry)
 
@@ -229,7 +237,7 @@ Antes de programar la fase 1 quedan tres cosas por comprobar; el resto pertenece
 ### Antes de la fase 1
 
 - [x] Sacar una salida real de `claude agents --json --all` y confirmar los nombres de los campos antes de tipar.
-- [ ] Cómo pedir a Windows que no se suspenda desde Node. La vía habitual es un proceso hijo de PowerShell con un script fijo que llama a `SetThreadExecutionState` y se cierra al terminar. Consultar la documentación de Microsoft antes de usarlo.
+- [x] Cómo pedir a Windows que no se suspenda desde Node: proceso hijo de PowerShell con `SetThreadExecutionState`, descrito en el punto 6 de agent-server. Comprobado contra la [documentación de Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate).
 - [ ] Cómo arranca el gateway solo en la Raspberry (por ejemplo, un servicio de systemd).
 
 ### Fases siguientes
