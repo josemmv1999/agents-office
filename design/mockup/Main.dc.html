@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <title>Oficina</title>
+        <script src="./support.js"></script>
+    </head>
+    <body>
+        <x-dc>
+            <helmet>
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link
+                    href="https://fonts.googleapis.com/css2?family=VT323&family=Silkscreen&display=swap"
+                    rel="stylesheet"
+                />
+                <style>
+                    body {
+                        margin: 0;
+                        background: #3b352c;
+                    }
+                    a {
+                        color: #2b5797;
+                    }
+                    .px-btn {
+                        font-family: VT323, monospace;
+                        font-size: 20px;
+                        line-height: 1;
+                        padding: 8px 14px;
+                        min-height: 40px;
+                        box-sizing: border-box;
+                        border: 0;
+                        cursor: pointer;
+                        background: #efe9da;
+                        color: #2a2a28;
+                        box-shadow:
+                            inset -3px -3px 0 #b9b6aa,
+                            inset 3px 3px 0 #ffffff,
+                            0 0 0 2px #1b1b1a;
+                        text-decoration: none;
+                        display: inline-flex;
+                        align-items: center;
+                    }
+                    .px-btn:active {
+                        transform: translate(1px, 1px);
+                    }
+                    .px-btn:focus-visible,
+                    .desk:focus-visible,
+                    .sign:focus-visible {
+                        outline: 2px dashed #e3b437;
+                        outline-offset: 3px;
+                    }
+                    .px-lit {
+                        background: #e3b437;
+                        box-shadow:
+                            inset -3px -3px 0 #b88a1e,
+                            inset 3px 3px 0 #f6d77a,
+                            0 0 0 2px #1b1b1a;
+                    }
+                    @keyframes tap {
+                        0%,
+                        100% {
+                            transform: translateY(0);
+                        }
+                        50% {
+                            transform: translateY(-1px);
+                        }
+                    }
+                    @keyframes wave {
+                        0%,
+                        100% {
+                            transform: translateX(0);
+                        }
+                        50% {
+                            transform: translateX(1px);
+                        }
+                    }
+                    @keyframes zz {
+                        0%,
+                        100% {
+                            opacity: 1;
+                        }
+                        50% {
+                            opacity: 0.3;
+                        }
+                    }
+                    @keyframes shake {
+                        0%,
+                        100% {
+                            transform: translateX(0);
+                        }
+                        50% {
+                            transform: translateX(0.5px);
+                        }
+                    }
+                    .aL {
+                        animation: tap 0.4s steps(1) infinite;
+                    }
+                    .aR {
+                        animation: tap 0.4s steps(1) infinite 0.2s;
+                    }
+                    .wv {
+                        animation: wave 0.6s steps(1) infinite;
+                    }
+                    .z1 {
+                        animation: zz 1.6s steps(1) infinite;
+                    }
+                    .z2 {
+                        animation: zz 1.6s steps(1) infinite 0.8s;
+                    }
+                    .pn {
+                        animation: shake 0.3s steps(1) infinite;
+                    }
+                    @media (prefers-reduced-motion: reduce) {
+                        .aL,
+                        .aR,
+                        .wv,
+                        .z1,
+                        .z2,
+                        .pn {
+                            animation: none;
+                        }
+                    }
+                </style>
+            </helmet>
+            <div
+                style="
+                    min-height: 100vh;
+                    background: #3b352c;
+                    color: #efe9da;
+                    font-family: VT323, monospace;
+                    font-size: 20px;
+                "
+            >
+                <div
+                    style="
+                        max-width: 1200px;
+                        margin: 0 auto;
+                        padding: 20px 16px 40px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 16px;
+                    "
+                >
+                    <header
+                        style="
+                            display: flex;
+                            flex-wrap: wrap;
+                            align-items: center;
+                            gap: 12px 24px;
+                        "
+                    >
+                        <h1
+                            style="
+                                margin: 0;
+                                font-family: Silkscreen, monospace;
+                                font-size: 22px;
+                                font-weight: 400;
+                                color: #efe9da;
+                                flex: 1 1 auto;
+                            "
+                        >
+                            agent-office
+                        </h1>
+                        <nav
+                            aria-label="Plantas"
+                            style="
+                                display: flex;
+                                flex-wrap: wrap;
+                                align-items: center;
+                                gap: 10px;
+                            "
+                        >
+                            <span
+                                style="
+                                    font-family: Silkscreen, monospace;
+                                    font-size: 12px;
+                                    color: #d9d3c0;
+                                "
+                                >Planta</span
+                            >
+                            <sc-for
+                                list="{{tabs}}"
+                                as="t"
+                                hint-placeholder-count="3"
+                            >
+                                <button
+                                    type="button"
+                                    class="{{t.cls}}"
+                                    aria-pressed="{{t.pressed}}"
+                                    onClick="{{t.pick}}"
+                                >
+                                    {{t.name}}
+                                </button>
+                            </sc-for>
+                        </nav>
+                        <span
+                            style="
+                                display: flex;
+                                align-items: center;
+                                gap: 8px;
+                                font-family: Silkscreen, monospace;
+                                font-size: 12px;
+                            "
+                            ><span
+                                style="
+                                    width: 10px;
+                                    height: 10px;
+                                    background: #7fd35a;
+                                    box-shadow: 0 0 0 2px #1b1b1a;
+                                "
+                            ></span
+                            >PC encendido</span
+                        >
+                    </header>
+
+                    <section
+                        style="
+                            display: flex;
+                            flex-wrap: wrap;
+                            align-items: center;
+                            gap: 8px 18px;
+                            padding: 10px 16px;
+                            background: #fbfbf7;
+                            color: #2a2a28;
+                            border: 6px solid #b9b6aa;
+                            box-shadow: 0 0 0 2px #1b1b1a;
+                        "
+                    >
+                        <h2
+                            style="margin: 0; font-size: 24px; font-weight: 400"
+                        >
+                            {{floorName}}, hoy:
+                        </h2>
+                        <div
+                            style="
+                                display: flex;
+                                flex-wrap: wrap;
+                                gap: 4px 16px;
+                                flex: 1 1 320px;
+                                font-size: 22px;
+                            "
+                        >
+                            <sc-for
+                                list="{{summary}}"
+                                as="c"
+                                hint-placeholder-count="4"
+                            >
+                                <span style="color: {{c.ink}}"
+                                    >{{c.n}} {{c.label}}</span
+                                >
+                            </sc-for>
+                        </div>
+                        <a href="Resumen.dc.html" class="px-btn"
+                            >Ver tablón del proyecto</a
+                        >
+                    </section>
+
+                    <div
+                        style="
+                            display: flex;
+                            flex-wrap: wrap;
+                            box-shadow: 0 0 0 2px #1b1b1a;
+                            background: #6b5f4c;
+                        "
+                    >
+                        <div
+                            style="
+                                flex: 1 1 250px;
+                                display: flex;
+                                flex-direction: column;
+                                border-left: 10px solid #f4f0e6;
+                                box-shadow: inset 3px 0 0 #cfc6b0;
+                                background: #6b5f4c;
+                            "
+                        >
+                            <div
+                                style="
+                                    height: 44px;
+                                    background: #efe9da;
+                                    display: flex;
+                                    flex-direction: column;
+                                    align-items: center;
+                                "
+                            >
+                                <div
+                                    style="
+                                        width: 80px;
+                                        height: 10px;
+                                        border-left: 2px solid #4f4638;
+                                        border-right: 2px solid #4f4638;
+                                        box-sizing: border-box;
+                                    "
+                                ></div>
+                                <span
+                                    style="
+                                        font-family: Silkscreen, monospace;
+                                        font-size: 13px;
+                                        padding: 4px 12px;
+                                        background: #8c6a47;
+                                        color: #ffffff;
+                                        box-shadow: 0 0 0 2px #1b1b1a;
+                                    "
+                                    >Despacho</span
+                                >
+                            </div>
+                            <div
+                                style="
+                                    background: repeating-linear-gradient(
+                                        #efe9da 0 50px,
+                                        #cfc6b0 50px 55px,
+                                        #6b5f4c 55px 154px
+                                    );
+                                "
+                            >
+                                <div
+                                    style="
+                                        width: 240px;
+                                        display: flex;
+                                        flex-direction: column;
+                                    "
+                                >
+                                    <svg
+                                        viewBox="0 0 48 26"
+                                        width="240"
+                                        height="130"
+                                        style="display: block"
+                                        shape-rendering="crispEdges"
+                                        role="img"
+                                        aria-label="Jefe de planta en su despacho acristalado, libre"
+                                    >
+                                        <rect
+                                            x="1"
+                                            y="0"
+                                            width="46"
+                                            height="10"
+                                            fill="#DCE7EC"
+                                        />
+                                        <rect
+                                            x="2"
+                                            y="1"
+                                            width="30"
+                                            height="1"
+                                            fill="#B8C9D3"
+                                        />
+                                        <rect
+                                            x="2"
+                                            y="3"
+                                            width="30"
+                                            height="1"
+                                            fill="#B8C9D3"
+                                        />
+                                        <rect
+                                            x="2"
+                                            y="5"
+                                            width="30"
+                                            height="1"
+                                            fill="#B8C9D3"
+                                        />
+                                        <rect
+                                            x="1"
+                                            y="0"
+                                            width="46"
+                                            height="1"
+                                            fill="#8A8D93"
+                                        />
+                                        <rect
+                                            x="1"
+                                            y="0"
+                                            width="1"
+                                            height="11"
+                                            fill="#8A8D93"
+                                        />
+                                        <rect
+                                            x="16"
+                                            y="0"
+                                            width="1"
+                                            height="11"
+                                            fill="#8A8D93"
+                                        />
+                                        <rect
+                                            x="32"
+                                            y="0"
+                                            width="1"
+                                            height="11"
+                                            fill="#8A8D93"
+                                        />
+                                        <rect
+                                            x="46"
+                                            y="0"
+                                            width="1"
+                                            height="11"
+                                            fill="#8A8D93"
+                                        />
+                                        <rect
+                                            x="36"
+                                            y="1"
+                                            width="8"
+                                            height="10"
+                                            fill="#B9824A"
+                                        />
+                                        <rect
+                                            x="42"
+                                            y="6"
+                                            width="1"
+                                            height="1"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="38"
+                                            y="3"
+                                            width="4"
+                                            height="1"
+                                            fill="#F7F4EC"
+                                        />
+                                        <g transform="translate(8,6)">
+                                            <rect
+                                                x="3"
+                                                y="2"
+                                                width="10"
+                                                height="6"
+                                                fill="#2A2A28"
+                                            />
+                                            <rect
+                                                x="5"
+                                                y="1"
+                                                width="6"
+                                                height="2"
+                                                fill="#8A8D93"
+                                            />
+                                            <rect
+                                                x="5"
+                                                y="3"
+                                                width="6"
+                                                height="4"
+                                                fill="#E8B98F"
+                                            />
+                                            <rect
+                                                x="6"
+                                                y="4"
+                                                width="1"
+                                                height="1"
+                                                fill="#2A2A28"
+                                            />
+                                            <rect
+                                                x="9"
+                                                y="4"
+                                                width="1"
+                                                height="1"
+                                                fill="#2A2A28"
+                                            />
+                                            <rect
+                                                x="4"
+                                                y="7"
+                                                width="8"
+                                                height="5"
+                                                fill="#3B3B46"
+                                            />
+                                            <rect
+                                                x="6"
+                                                y="7"
+                                                width="4"
+                                                height="1"
+                                                fill="#F4F4F0"
+                                            />
+                                            <rect
+                                                x="7"
+                                                y="8"
+                                                width="2"
+                                                height="3"
+                                                fill="#A8402E"
+                                            />
+                                            <rect
+                                                x="3"
+                                                y="10"
+                                                width="2"
+                                                height="2"
+                                                fill="#E8B98F"
+                                            />
+                                            <rect
+                                                x="11"
+                                                y="10"
+                                                width="2"
+                                                height="2"
+                                                fill="#E8B98F"
+                                            />
+                                            <rect
+                                                x="12"
+                                                y="8"
+                                                width="2"
+                                                height="2"
+                                                fill="#F4F4F0"
+                                            />
+                                        </g>
+                                        <rect
+                                            x="27"
+                                            y="12"
+                                            width="6"
+                                            height="5"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="28"
+                                            y="13"
+                                            width="4"
+                                            height="3"
+                                            fill="#3A6FD8"
+                                        />
+                                        <rect
+                                            x="29"
+                                            y="17"
+                                            width="2"
+                                            height="1"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="35"
+                                            y="16"
+                                            width="3"
+                                            height="2"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="36"
+                                            y="15"
+                                            width="2"
+                                            height="1"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="2"
+                                            y="18"
+                                            width="44"
+                                            height="2"
+                                            fill="#B9824A"
+                                        />
+                                        <rect
+                                            x="2"
+                                            y="20"
+                                            width="44"
+                                            height="1"
+                                            fill="#6B4F33"
+                                        />
+                                        <rect
+                                            x="2"
+                                            y="21"
+                                            width="44"
+                                            height="4"
+                                            fill="#8C6A47"
+                                        />
+                                        <rect
+                                            x="2"
+                                            y="25"
+                                            width="44"
+                                            height="1"
+                                            fill="#4F4638"
+                                        />
+                                        <rect
+                                            x="17"
+                                            y="21.5"
+                                            width="14"
+                                            height="3"
+                                            fill="#2A2A28"
+                                        />
+                                        <text
+                                            x="24"
+                                            y="23.7"
+                                            text-anchor="middle"
+                                            font-family="Silkscreen, monospace"
+                                            font-size="2.1"
+                                            fill="#E3B437"
+                                        >
+                                            jefe
+                                        </text>
+                                    </svg>
+                                    <span
+                                        style="
+                                            height: 24px;
+                                            display: flex;
+                                            align-items: center;
+                                            justify-content: center;
+                                            gap: 6px;
+                                            font-size: 18px;
+                                            color: #efe9da;
+                                        "
+                                        ><span
+                                            style="
+                                                width: 8px;
+                                                height: 8px;
+                                                background: #efe9da;
+                                                box-shadow: 0 0 0 2px #1b1b1a;
+                                            "
+                                        ></span
+                                        >jefe de planta · libre</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <sc-for
+                            list="{{rooms}}"
+                            as="r"
+                            hint-placeholder-count="3"
+                        >
+                            <div
+                                style="
+                                    flex: 1 1 auto;
+                                    display: flex;
+                                    flex-direction: column;
+                                    border-left: 10px solid #f4f0e6;
+                                    box-shadow: inset 3px 0 0 #cfc6b0;
+                                    background: #6b5f4c;
+                                "
+                            >
+                                <div
+                                    style="
+                                        height: 44px;
+                                        background: #efe9da;
+                                        display: flex;
+                                        flex-direction: column;
+                                        align-items: center;
+                                    "
+                                >
+                                    <div
+                                        style="
+                                            width: 80px;
+                                            height: 10px;
+                                            border-left: 2px solid #4f4638;
+                                            border-right: 2px solid #4f4638;
+                                            box-sizing: border-box;
+                                        "
+                                    ></div>
+                                    <a
+                                        href="Sala.dc.html"
+                                        class="sign"
+                                        style="
+                                            font-family: Silkscreen, monospace;
+                                            font-size: 13px;
+                                            padding: 4px 12px;
+                                            background: #2b5797;
+                                            color: #ffffff;
+                                            box-shadow: 0 0 0 2px #1b1b1a;
+                                            text-decoration: none;
+                                        "
+                                        >{{r.name}}</a
+                                    >
+                                </div>
+                                <div
+                                    style="
+                                        display: grid;
+                                        grid-template-columns: repeat(
+                                            auto-fill,
+                                            120px
+                                        );
+                                        background: repeating-linear-gradient(
+                                            #efe9da 0 50px,
+                                            #cfc6b0 50px 55px,
+                                            #6b5f4c 55px 154px
+                                        );
+                                    "
+                                >
+                                    <sc-for
+                                        list="{{r.desks}}"
+                                        as="d"
+                                        hint-placeholder-count="3"
+                                    >
+                                        <a
+                                            href="Sala.dc.html"
+                                            class="desk"
+                                            aria-label="{{d.aria}}"
+                                            style="
+                                                width: 120px;
+                                                display: flex;
+                                                flex-direction: column;
+                                                text-decoration: none;
+                                            "
+                                        >
+                                            <svg
+                                                viewBox="0 0 24 26"
+                                                width="120"
+                                                height="130"
+                                                style="display: block"
+                                                shape-rendering="crispEdges"
+                                                aria-hidden="true"
+                                            >
+                                                <g display="{{d.frame}}">
+                                                    <rect
+                                                        x="16"
+                                                        y="2"
+                                                        width="6"
+                                                        height="5"
+                                                        fill="#B88A4E"
+                                                    />
+                                                    <rect
+                                                        x="17"
+                                                        y="3"
+                                                        width="4"
+                                                        height="3"
+                                                        fill="#F7F4EC"
+                                                    />
+                                                </g>
+                                                <g display="{{d.plant}}">
+                                                    <rect
+                                                        x="17"
+                                                        y="3"
+                                                        width="4"
+                                                        height="2"
+                                                        fill="#4F7A3A"
+                                                    />
+                                                    <rect
+                                                        x="16"
+                                                        y="5"
+                                                        width="6"
+                                                        height="3"
+                                                        fill="#3F6A2E"
+                                                    />
+                                                    <rect
+                                                        x="18"
+                                                        y="8"
+                                                        width="2"
+                                                        height="2"
+                                                        fill="#6B4F33"
+                                                    />
+                                                </g>
+                                                <g display="{{d.cab}}">
+                                                    <rect
+                                                        x="15"
+                                                        y="4"
+                                                        width="8"
+                                                        height="7"
+                                                        fill="#D9D3C0"
+                                                    />
+                                                    <rect
+                                                        x="15"
+                                                        y="7"
+                                                        width="8"
+                                                        height="1"
+                                                        fill="#BDB6A2"
+                                                    />
+                                                    <rect
+                                                        x="16"
+                                                        y="2"
+                                                        width="5"
+                                                        height="2"
+                                                        fill="#C49A6C"
+                                                    />
+                                                </g>
+                                                <g
+                                                    display="{{d.w}}"
+                                                    transform="translate(1,6)"
+                                                >
+                                                    <rect
+                                                        x="4"
+                                                        y="5"
+                                                        width="8"
+                                                        height="3"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="5"
+                                                        y="1"
+                                                        width="6"
+                                                        height="2"
+                                                        fill="{{d.hair}}"
+                                                    />
+                                                    <rect
+                                                        x="5"
+                                                        y="3"
+                                                        width="6"
+                                                        height="4"
+                                                        fill="{{d.skin}}"
+                                                    />
+                                                    <rect
+                                                        x="6"
+                                                        y="4"
+                                                        width="1"
+                                                        height="1"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="9"
+                                                        y="4"
+                                                        width="1"
+                                                        height="1"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="4"
+                                                        y="7"
+                                                        width="8"
+                                                        height="5"
+                                                        fill="{{d.shirt}}"
+                                                    />
+                                                    <rect
+                                                        x="7"
+                                                        y="7"
+                                                        width="2"
+                                                        height="4"
+                                                        fill="{{d.tie}}"
+                                                    />
+                                                    <rect
+                                                        class="aL"
+                                                        x="3"
+                                                        y="10"
+                                                        width="2"
+                                                        height="2"
+                                                        fill="{{d.skin}}"
+                                                    />
+                                                    <rect
+                                                        class="aR"
+                                                        x="11"
+                                                        y="10"
+                                                        width="2"
+                                                        height="2"
+                                                        fill="{{d.skin}}"
+                                                    />
+                                                </g>
+                                                <g
+                                                    display="{{d.b}}"
+                                                    transform="translate(1,6)"
+                                                >
+                                                    <rect
+                                                        x="4"
+                                                        y="5"
+                                                        width="8"
+                                                        height="3"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="5"
+                                                        y="1"
+                                                        width="6"
+                                                        height="2"
+                                                        fill="{{d.hair}}"
+                                                    />
+                                                    <rect
+                                                        x="5"
+                                                        y="3"
+                                                        width="6"
+                                                        height="4"
+                                                        fill="{{d.skin}}"
+                                                    />
+                                                    <rect
+                                                        x="6"
+                                                        y="4"
+                                                        width="1"
+                                                        height="1"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="9"
+                                                        y="4"
+                                                        width="1"
+                                                        height="1"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="4"
+                                                        y="7"
+                                                        width="8"
+                                                        height="5"
+                                                        fill="{{d.shirt}}"
+                                                    />
+                                                    <rect
+                                                        x="7"
+                                                        y="7"
+                                                        width="2"
+                                                        height="4"
+                                                        fill="{{d.tie}}"
+                                                    />
+                                                    <rect
+                                                        x="3"
+                                                        y="10"
+                                                        width="2"
+                                                        height="2"
+                                                        fill="{{d.skin}}"
+                                                    />
+                                                    <g class="wv">
+                                                        <rect
+                                                            x="12"
+                                                            y="3"
+                                                            width="1"
+                                                            height="5"
+                                                            fill="{{d.shirt}}"
+                                                        />
+                                                        <rect
+                                                            x="12"
+                                                            y="1"
+                                                            width="2"
+                                                            height="2"
+                                                            fill="{{d.skin}}"
+                                                        />
+                                                    </g>
+                                                </g>
+                                                <g
+                                                    display="{{d.dn}}"
+                                                    transform="translate(1,6)"
+                                                >
+                                                    <rect
+                                                        x="4"
+                                                        y="5"
+                                                        width="8"
+                                                        height="3"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="5"
+                                                        y="1"
+                                                        width="6"
+                                                        height="2"
+                                                        fill="{{d.hair}}"
+                                                    />
+                                                    <rect
+                                                        x="5"
+                                                        y="3"
+                                                        width="6"
+                                                        height="4"
+                                                        fill="{{d.skin}}"
+                                                    />
+                                                    <rect
+                                                        x="6"
+                                                        y="4"
+                                                        width="1"
+                                                        height="1"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="9"
+                                                        y="4"
+                                                        width="1"
+                                                        height="1"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="7"
+                                                        y="6"
+                                                        width="2"
+                                                        height="1"
+                                                        fill="#A0705A"
+                                                    />
+                                                    <rect
+                                                        x="4"
+                                                        y="7"
+                                                        width="8"
+                                                        height="5"
+                                                        fill="{{d.shirt}}"
+                                                    />
+                                                    <rect
+                                                        x="7"
+                                                        y="7"
+                                                        width="2"
+                                                        height="4"
+                                                        fill="{{d.tie}}"
+                                                    />
+                                                    <rect
+                                                        x="3"
+                                                        y="7"
+                                                        width="1"
+                                                        height="5"
+                                                        fill="{{d.shirt}}"
+                                                    />
+                                                    <rect
+                                                        x="12"
+                                                        y="7"
+                                                        width="1"
+                                                        height="5"
+                                                        fill="{{d.shirt}}"
+                                                    />
+                                                </g>
+                                                <g
+                                                    display="{{d.f}}"
+                                                    transform="translate(1,6)"
+                                                >
+                                                    <g class="pn">
+                                                        <rect
+                                                            x="4"
+                                                            y="5"
+                                                            width="8"
+                                                            height="3"
+                                                            fill="#2A2A28"
+                                                        />
+                                                        <rect
+                                                            x="5"
+                                                            y="1"
+                                                            width="6"
+                                                            height="2"
+                                                            fill="{{d.hair}}"
+                                                        />
+                                                        <rect
+                                                            x="5"
+                                                            y="3"
+                                                            width="6"
+                                                            height="4"
+                                                            fill="{{d.skin}}"
+                                                        />
+                                                        <rect
+                                                            x="6"
+                                                            y="4"
+                                                            width="1"
+                                                            height="1"
+                                                            fill="#2A2A28"
+                                                        />
+                                                        <rect
+                                                            x="9"
+                                                            y="4"
+                                                            width="1"
+                                                            height="1"
+                                                            fill="#2A2A28"
+                                                        />
+                                                        <rect
+                                                            x="7"
+                                                            y="6"
+                                                            width="2"
+                                                            height="1"
+                                                            fill="#2A2A28"
+                                                        />
+                                                        <rect
+                                                            x="4"
+                                                            y="2"
+                                                            width="1"
+                                                            height="2"
+                                                            fill="{{d.skin}}"
+                                                        />
+                                                        <rect
+                                                            x="11"
+                                                            y="2"
+                                                            width="1"
+                                                            height="2"
+                                                            fill="{{d.skin}}"
+                                                        />
+                                                        <rect
+                                                            x="3"
+                                                            y="4"
+                                                            width="1"
+                                                            height="4"
+                                                            fill="{{d.shirt}}"
+                                                        />
+                                                        <rect
+                                                            x="12"
+                                                            y="4"
+                                                            width="1"
+                                                            height="4"
+                                                            fill="{{d.shirt}}"
+                                                        />
+                                                        <rect
+                                                            x="4"
+                                                            y="7"
+                                                            width="8"
+                                                            height="5"
+                                                            fill="{{d.shirt}}"
+                                                        />
+                                                        <rect
+                                                            x="7"
+                                                            y="7"
+                                                            width="2"
+                                                            height="4"
+                                                            fill="{{d.tie}}"
+                                                        />
+                                                    </g>
+                                                </g>
+                                                <g
+                                                    display="{{d.st}}"
+                                                    transform="translate(1,6)"
+                                                >
+                                                    <rect
+                                                        x="4"
+                                                        y="5"
+                                                        width="8"
+                                                        height="3"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="4"
+                                                        y="8"
+                                                        width="8"
+                                                        height="4"
+                                                        fill="{{d.shirt}}"
+                                                    />
+                                                    <rect
+                                                        x="5"
+                                                        y="6"
+                                                        width="6"
+                                                        height="1"
+                                                        fill="{{d.hair}}"
+                                                    />
+                                                    <rect
+                                                        x="5"
+                                                        y="7"
+                                                        width="6"
+                                                        height="4"
+                                                        fill="{{d.skin}}"
+                                                    />
+                                                    <rect
+                                                        x="6"
+                                                        y="9"
+                                                        width="2"
+                                                        height="1"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="9"
+                                                        y="9"
+                                                        width="2"
+                                                        height="1"
+                                                        fill="#2A2A28"
+                                                    />
+                                                    <rect
+                                                        x="3"
+                                                        y="11"
+                                                        width="10"
+                                                        height="1"
+                                                        fill="{{d.shirt}}"
+                                                    />
+                                                    <g
+                                                        class="z1"
+                                                        fill="#2B5797"
+                                                    >
+                                                        <rect
+                                                            x="11"
+                                                            y="2"
+                                                            width="3"
+                                                            height="1"
+                                                        />
+                                                        <rect
+                                                            x="12"
+                                                            y="3"
+                                                            width="1"
+                                                            height="1"
+                                                        />
+                                                        <rect
+                                                            x="11"
+                                                            y="4"
+                                                            width="3"
+                                                            height="1"
+                                                        />
+                                                    </g>
+                                                    <g
+                                                        class="z2"
+                                                        fill="#2B5797"
+                                                    >
+                                                        <rect
+                                                            x="14"
+                                                            y="-1"
+                                                            width="3"
+                                                            height="1"
+                                                        />
+                                                        <rect
+                                                            x="15"
+                                                            y="0"
+                                                            width="1"
+                                                            height="1"
+                                                        />
+                                                        <rect
+                                                            x="14"
+                                                            y="1"
+                                                            width="3"
+                                                            height="1"
+                                                        />
+                                                    </g>
+                                                </g>
+                                                <rect
+                                                    x="15"
+                                                    y="12"
+                                                    width="6"
+                                                    height="5"
+                                                    fill="#2A2A28"
+                                                />
+                                                <rect
+                                                    x="16"
+                                                    y="13"
+                                                    width="4"
+                                                    height="3"
+                                                    fill="{{d.screen}}"
+                                                />
+                                                <rect
+                                                    x="17"
+                                                    y="17"
+                                                    width="2"
+                                                    height="1"
+                                                    fill="#2A2A28"
+                                                />
+                                                <rect
+                                                    x="0"
+                                                    y="18"
+                                                    width="24"
+                                                    height="2"
+                                                    fill="#EDD3A0"
+                                                />
+                                                <rect
+                                                    x="0"
+                                                    y="20"
+                                                    width="24"
+                                                    height="1"
+                                                    fill="#B8925A"
+                                                />
+                                                <rect
+                                                    x="0"
+                                                    y="21"
+                                                    width="24"
+                                                    height="4"
+                                                    fill="#8A8D93"
+                                                />
+                                                <rect
+                                                    x="0"
+                                                    y="25"
+                                                    width="24"
+                                                    height="1"
+                                                    fill="#4F4638"
+                                                />
+                                                <rect
+                                                    x="2"
+                                                    y="21.5"
+                                                    width="20"
+                                                    height="3"
+                                                    fill="#2A2A28"
+                                                />
+                                                <text
+                                                    x="12"
+                                                    y="23.7"
+                                                    text-anchor="middle"
+                                                    font-family="Silkscreen, monospace"
+                                                    font-size="2.1"
+                                                    fill="#EFE9DA"
+                                                >
+                                                    {{d.name}}
+                                                </text>
+                                            </svg>
+                                            <span
+                                                style="
+                                                    height: 24px;
+                                                    display: flex;
+                                                    align-items: center;
+                                                    justify-content: center;
+                                                    gap: 6px;
+                                                    font-size: 18px;
+                                                    color: #efe9da;
+                                                "
+                                                ><span
+                                                    style="width: 8px; height: 8px; background: {{d.sq}}; box-shadow: 0 0 0 2px #1B1B1A"
+                                                ></span
+                                                >{{d.label}}</span
+                                            >
+                                        </a>
+                                    </sc-for>
+                                </div>
+                            </div>
+                        </sc-for>
+                    </div>
+                </div>
+            </div>
+        </x-dc>
+        <script
+            type="text/x-dc"
+            data-dc-script
+            data-props='{"$preview":{"width":1280,"height":600}}'
+        >
+            class Component extends DCLogic {
+              constructor(props) {
+                super(props);
+                this.state = { floor: 'opo' };
+              }
+              renderVals() {
+                const S = {
+                  working: { label: 'trabajando', sq: '#3A6FD8', ink: '#2B5797', screen: '#3A6FD8' },
+                  blocked: { label: 'te espera', sq: '#E3B437', ink: '#8A5A00', screen: '#E3B437' },
+                  done: { label: 'terminado', sq: '#7FA65A', ink: '#3B6D11', screen: '#7FA65A' },
+                  failed: { label: 'falló', sq: '#E24B4A', ink: '#A32D2D', screen: '#E24B4A' },
+                  stopped: { label: 'parado', sq: '#B4B2A9', ink: '#5F5E5A', screen: '#444441' }
+                };
+                const LOOKS = [
+                  { hair: '#4A3A2A', skin: '#E8B98F', shirt: '#F4F4F0', tie: '#2B5797' },
+                  { hair: '#C9A15A', skin: '#F0C9A0', shirt: '#BFD8F2', tie: '#3B3B46' },
+                  { hair: '#2A2A28', skin: '#B9825A', shirt: '#F4F4F0', tie: '#A8402E' },
+                  { hair: '#8C4A2A', skin: '#E8B98F', shirt: '#E6DCC3', tie: '#4F7A3A' }
+                ];
+                const F = {
+                  opo: { name: 'OpoPlanner', rooms: [
+                    { name: 'web', desks: [['calendario', 'working', 'f'], ['fix-login', 'blocked', 'c'], ['estilos-pdf', 'done', 'p']] },
+                    { name: 'api', desks: [['exportar', 'working', 'p'], ['migracion', 'failed', 'f']] },
+                    { name: 'docs', desks: [['readme', 'stopped', 'c']] }
+                  ] },
+                  arm: { name: 'Armería', rooms: [
+                    { name: 'web', desks: [['inventario', 'done', 'f'], ['filtros', 'working', 'c']] },
+                    { name: 'scraper', desks: [['precios', 'blocked', 'p']] }
+                  ] },
+                  apu: { name: 'Apuntes', rooms: [
+                    { name: 'notas', desks: [['resumen-t3', 'working', 'f']] }
+                  ] }
+                };
+                const on = (v) => (v ? 'inline' : 'none');
+                let n = 0;
+                const desk = ([name, st, deco]) => {
+                  const s = S[st];
+                  const look = LOOKS[n++ % LOOKS.length];
+                  return {
+                    ...look, name, label: s.label, sq: s.sq, screen: s.screen, aria: name + ', ' + s.label + '. Abrir sala',
+                    frame: on(deco === 'f'), plant: on(deco === 'p'), cab: on(deco === 'c'),
+                    w: on(st === 'working'), b: on(st === 'blocked'), dn: on(st === 'done'), f: on(st === 'failed'), st: on(st === 'stopped')
+                  };
+                };
+                const floor = F[this.state.floor];
+                const all = floor.rooms.flatMap((r) => r.desks.map((d) => d[1]));
+                return {
+                  floorName: floor.name,
+                  tabs: Object.keys(F).map((id) => ({
+                    name: F[id].name,
+                    pressed: id === this.state.floor ? 'true' : 'false',
+                    cls: id === this.state.floor ? 'px-btn px-lit' : 'px-btn',
+                    pick: () => this.setState({ floor: id })
+                  })),
+                  summary: Object.keys(S).map((k) => ({ n: all.filter((x) => x === k).length, label: S[k].label, ink: S[k].ink })).filter((c) => c.n > 0),
+                  rooms: floor.rooms.map((r) => ({ name: r.name, desks: r.desks.map(desk) }))
+                };
+              }
+            }
+        </script>
+    </body>
+</html>

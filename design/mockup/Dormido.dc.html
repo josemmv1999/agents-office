@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <title>PC dormido</title>
+        <script src="./support.js"></script>
+    </head>
+    <body>
+        <x-dc>
+            <helmet>
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link
+                    href="https://fonts.googleapis.com/css2?family=VT323&family=Silkscreen&display=swap"
+                    rel="stylesheet"
+                />
+                <style>
+                    body {
+                        margin: 0;
+                        background: #1e1b16;
+                    }
+                    .px-btn {
+                        font-family: VT323, monospace;
+                        font-size: 22px;
+                        line-height: 1;
+                        padding: 10px 16px;
+                        min-height: 44px;
+                        box-sizing: border-box;
+                        border: 0;
+                        cursor: pointer;
+                        background: #efe9da;
+                        color: #2a2a28;
+                        box-shadow:
+                            inset -3px -3px 0 #b9b6aa,
+                            inset 3px 3px 0 #ffffff,
+                            0 0 0 2px #1b1b1a;
+                        text-decoration: none;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                    }
+                    .px-btn:active {
+                        transform: translate(1px, 1px);
+                    }
+                    .px-btn:focus-visible {
+                        outline: 2px dashed #2b5797;
+                        outline-offset: 3px;
+                    }
+                    .px-pri {
+                        background: #2b5797;
+                        color: #ffffff;
+                        box-shadow:
+                            inset -3px -3px 0 #1e3f6e,
+                            inset 3px 3px 0 #5a82bf,
+                            0 0 0 2px #1b1b1a;
+                    }
+                    .is-loading {
+                        cursor: progress;
+                    }
+                    @keyframes dots {
+                        0% {
+                            content: "";
+                        }
+                        25% {
+                            content: ".";
+                        }
+                        50% {
+                            content: "..";
+                        }
+                        75% {
+                            content: "...";
+                        }
+                    }
+                    .is-loading::after {
+                        content: "";
+                        display: inline-block;
+                        width: 1.5em;
+                        text-align: left;
+                        animation: dots 1.2s steps(1) infinite;
+                    }
+                    @keyframes blink {
+                        0%,
+                        100% {
+                            opacity: 1;
+                        }
+                        50% {
+                            opacity: 0.25;
+                        }
+                    }
+                    .led {
+                        animation: blink 2s steps(1) infinite;
+                    }
+                    @media (prefers-reduced-motion: reduce) {
+                        .is-loading::after,
+                        .led {
+                            animation: none;
+                        }
+                    }
+                </style>
+            </helmet>
+            <div
+                style="
+                    min-height: 100vh;
+                    background: #1e1b16;
+                    color: #efe9da;
+                    font-family: VT323, monospace;
+                    font-size: 20px;
+                "
+            >
+                <div
+                    style="
+                        max-width: 1200px;
+                        margin: 0 auto;
+                        padding: 20px 16px 40px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 18px;
+                    "
+                >
+                    <header
+                        style="
+                            display: flex;
+                            flex-wrap: wrap;
+                            align-items: center;
+                            gap: 12px 24px;
+                        "
+                    >
+                        <h1
+                            style="
+                                margin: 0;
+                                font-family: Silkscreen, monospace;
+                                font-size: 22px;
+                                font-weight: 400;
+                                flex: 1 1 auto;
+                            "
+                        >
+                            agent-office
+                        </h1>
+                        <span
+                            style="
+                                display: flex;
+                                align-items: center;
+                                gap: 8px;
+                                font-family: Silkscreen, monospace;
+                                font-size: 12px;
+                            "
+                            ><span
+                                class="{{ledCls}}"
+                                style="width: 10px; height: 10px; background: {{led}}; box-shadow: 0 0 0 2px #000000"
+                            ></span
+                            >{{chip}}</span
+                        >
+                    </header>
+
+                    <svg
+                        viewBox="0 0 96 26"
+                        width="100%"
+                        shape-rendering="crispEdges"
+                        role="img"
+                        aria-label="{{sceneLabel}}"
+                        style="display: block; box-shadow: 0 0 0 2px #000000"
+                    >
+                        <rect
+                            x="0"
+                            y="0"
+                            width="96"
+                            height="11"
+                            fill="{{wall}}"
+                        />
+                        <rect
+                            x="0"
+                            y="10"
+                            width="96"
+                            height="1"
+                            fill="{{base}}"
+                        />
+                        <rect
+                            x="0"
+                            y="11"
+                            width="96"
+                            height="15"
+                            fill="{{floor}}"
+                        />
+                        <rect
+                            x="1"
+                            y="0"
+                            width="30"
+                            height="10"
+                            fill="{{glass}}"
+                        />
+                        <rect
+                            x="2"
+                            y="1"
+                            width="18"
+                            height="1"
+                            fill="{{blind}}"
+                        />
+                        <rect
+                            x="2"
+                            y="3"
+                            width="18"
+                            height="1"
+                            fill="{{blind}}"
+                        />
+                        <rect
+                            x="2"
+                            y="5"
+                            width="18"
+                            height="1"
+                            fill="{{blind}}"
+                        />
+                        <rect
+                            x="1"
+                            y="0"
+                            width="30"
+                            height="1"
+                            fill="#4C4E52"
+                        />
+                        <rect
+                            x="1"
+                            y="0"
+                            width="1"
+                            height="11"
+                            fill="#4C4E52"
+                        />
+                        <rect
+                            x="16"
+                            y="0"
+                            width="1"
+                            height="11"
+                            fill="#4C4E52"
+                        />
+                        <rect
+                            x="30"
+                            y="0"
+                            width="1"
+                            height="11"
+                            fill="#4C4E52"
+                        />
+                        <rect
+                            x="22"
+                            y="1"
+                            width="7"
+                            height="10"
+                            fill="{{door}}"
+                        />
+                        <rect
+                            x="31"
+                            y="0"
+                            width="3"
+                            height="26"
+                            fill="{{pillar}}"
+                        />
+                        <rect
+                            x="63"
+                            y="0"
+                            width="3"
+                            height="26"
+                            fill="{{pillar}}"
+                        />
+                        <rect
+                            x="40"
+                            y="3"
+                            width="6"
+                            height="5"
+                            fill="{{frame}}"
+                        />
+                        <rect
+                            x="74"
+                            y="4"
+                            width="12"
+                            height="7"
+                            fill="{{cab}}"
+                        />
+                        <rect
+                            x="74"
+                            y="7"
+                            width="12"
+                            height="1"
+                            fill="{{base}}"
+                        />
+                        <rect
+                            x="8"
+                            y="12"
+                            width="6"
+                            height="5"
+                            fill="#141414"
+                        />
+                        <rect
+                            x="9"
+                            y="13"
+                            width="4"
+                            height="3"
+                            fill="{{screen}}"
+                        />
+                        <rect
+                            x="40"
+                            y="12"
+                            width="6"
+                            height="5"
+                            fill="#141414"
+                        />
+                        <rect
+                            x="41"
+                            y="13"
+                            width="4"
+                            height="3"
+                            fill="{{screen}}"
+                        />
+                        <rect
+                            x="52"
+                            y="12"
+                            width="6"
+                            height="5"
+                            fill="#141414"
+                        />
+                        <rect
+                            x="53"
+                            y="13"
+                            width="4"
+                            height="3"
+                            fill="{{screen}}"
+                        />
+                        <rect
+                            x="70"
+                            y="12"
+                            width="6"
+                            height="5"
+                            fill="#141414"
+                        />
+                        <rect
+                            x="71"
+                            y="13"
+                            width="4"
+                            height="3"
+                            fill="{{screen}}"
+                        />
+                        <rect
+                            x="2"
+                            y="18"
+                            width="28"
+                            height="2"
+                            fill="{{desk}}"
+                        />
+                        <rect
+                            x="2"
+                            y="20"
+                            width="28"
+                            height="5"
+                            fill="{{deskFront}}"
+                        />
+                        <rect
+                            x="35"
+                            y="18"
+                            width="27"
+                            height="2"
+                            fill="{{desk}}"
+                        />
+                        <rect
+                            x="35"
+                            y="20"
+                            width="27"
+                            height="5"
+                            fill="{{panel}}"
+                        />
+                        <rect
+                            x="67"
+                            y="18"
+                            width="27"
+                            height="2"
+                            fill="{{desk}}"
+                        />
+                        <rect
+                            x="67"
+                            y="20"
+                            width="27"
+                            height="5"
+                            fill="{{panel}}"
+                        />
+                        <rect
+                            x="56"
+                            y="17"
+                            width="1"
+                            height="1"
+                            fill="{{standby}}"
+                        />
+                        <rect
+                            x="88"
+                            y="17"
+                            width="1"
+                            height="1"
+                            fill="{{standby}}"
+                        />
+                    </svg>
+
+                    <section
+                        aria-live="polite"
+                        style="
+                            align-self: center;
+                            width: 100%;
+                            max-width: 520px;
+                            box-sizing: border-box;
+                            background: #fffef7;
+                            color: #2a2a28;
+                            padding: 16px 20px 20px;
+                            box-shadow:
+                                0 0 0 2px #000000,
+                                6px 6px 0 #000000;
+                            display: flex;
+                            flex-direction: column;
+                            gap: 10px;
+                        "
+                    >
+                        <span
+                            style="
+                                font-family: Silkscreen, monospace;
+                                font-size: 12px;
+                                border-bottom: 2px solid #2a2a28;
+                                padding-bottom: 6px;
+                            "
+                            >Aviso</span
+                        >
+                        <h2
+                            style="margin: 0; font-size: 28px; font-weight: 400"
+                        >
+                            {{title}}
+                        </h2>
+                        <p style="margin: 0">{{body}}</p>
+                        <sc-if
+                            value="{{isOn}}"
+                            hint-placeholder-val="{{ false }}"
+                        >
+                            <a href="Main.dc.html" class="px-btn px-pri"
+                                >Ir a la planta</a
+                            >
+                        </sc-if>
+                        <sc-if
+                            value="{{isOff}}"
+                            hint-placeholder-val="{{ true }}"
+                        >
+                            <button
+                                type="button"
+                                class="{{btnCls}}"
+                                onClick="{{wake}}"
+                                disabled="{{isWaking}}"
+                            >
+                                {{btnText}}
+                            </button>
+                        </sc-if>
+                        <p style="margin: 0; font-size: 18px; color: #5f5e5a">
+                            Lo envía la Raspberry por cable. Probado desde
+                            suspensión; desde apagado, todavía no.
+                        </p>
+                    </section>
+                </div>
+            </div>
+        </x-dc>
+        <script
+            type="text/x-dc"
+            data-dc-script
+            data-props='{"$preview":{"width":1280,"height":760}}'
+        >
+            class Component extends DCLogic {
+              constructor(props) {
+                super(props);
+                this.state = { pc: 'off' };
+              }
+              componentWillUnmount() {
+                clearTimeout(this.timer);
+              }
+              renderVals() {
+                const pc = this.state.pc;
+                const night = { wall: '#2E3040', base: '#24252F', floor: '#2A251E', glass: '#353B4E', blind: '#2B3040', door: '#3E2F22', pillar: '#3A3B45', frame: '#3E3426', cab: '#3E3D3A', desk: '#5A4C38', deskFront: '#3E2F22', panel: '#3A3C40', screen: '#1E1E1E', standby: '#E3B437' };
+                const day = { wall: '#EFE9DA', base: '#CFC6B0', floor: '#6B5F4C', glass: '#DCE7EC', blind: '#B8C9D3', door: '#B9824A', pillar: '#F4F0E6', frame: '#B88A4E', cab: '#D9D3C0', desk: '#EDD3A0', deskFront: '#8C6A47', panel: '#8A8D93', screen: '#3A6FD8', standby: '#7FD35A' };
+                const T = {
+                  off: { title: 'El PC está dormido', body: 'Los agentes que estaban trabajando siguen en pausa y continúan al despertar.', chip: 'PC dormido', led: '#77746C', ledCls: '' },
+                  waking: { title: 'Despertando el PC', body: 'Paquete enviado. Suele tardar menos de un minuto en responder.', chip: 'Despertando', led: '#E3B437', ledCls: 'led' },
+                  on: { title: 'PC encendido', body: 'Ya responde. Los agentes siguen donde se quedaron.', chip: 'PC encendido', led: '#7FD35A', ledCls: '' }
+                };
+                return {
+                  ...(pc === 'on' ? day : night), ...T[pc],
+                  sceneLabel: pc === 'on' ? 'Oficina con las luces encendidas' : 'Oficina a oscuras con los monitores apagados',
+                  isOn: pc === 'on',
+                  isOff: pc !== 'on',
+                  isWaking: pc === 'waking',
+                  btnCls: pc === 'waking' ? 'px-btn px-pri is-loading' : 'px-btn px-pri',
+                  btnText: pc === 'waking' ? 'Despertando' : 'Despertar el PC',
+                  wake: () => {
+                    this.setState({ pc: 'waking' });
+                    this.timer = setTimeout(() => this.setState({ pc: 'on' }), 2500);
+                  }
+                };
+              }
+            }
+        </script>
+    </body>
+</html>

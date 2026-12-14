@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 26" width="120" height="130" shape-rendering="crispEdges" role="img" aria-label="Agente falló">
+<style>
+.hair{fill:var(--agent-hair,#4A3A2A)}.skin{fill:var(--agent-skin,#E8B98F)}.shirt{fill:var(--agent-shirt,#F4F4F0)}.tie{fill:var(--agent-tie,#2B5797)}
+@keyframes ao-tap{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes ao-wave{0%,100%{transform:translateX(0)}50%{transform:translateX(1px)}}
+@keyframes ao-zz{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes ao-shake{0%,100%{transform:translateX(0)}50%{transform:translateX(.5px)}}
+.ao-tap-l{animation:ao-tap .4s steps(1) infinite}.ao-tap-r{animation:ao-tap .4s steps(1) infinite .2s}
+.ao-wave{animation:ao-wave .6s steps(1) infinite}.ao-zz-1{animation:ao-zz 1.6s steps(1) infinite}.ao-zz-2{animation:ao-zz 1.6s steps(1) infinite .8s}
+.ao-shake{animation:ao-shake .3s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){.ao-tap-l,.ao-tap-r,.ao-wave,.ao-zz-1,.ao-zz-2,.ao-shake{animation:none}}
+</style>
+<g transform="translate(1,6)"><g class="ao-shake"><rect x="4" y="5" width="8" height="3" fill="#2A2A28"/><rect x="5" y="1" width="6" height="2" class="hair"/><rect x="5" y="3" width="6" height="4" class="skin"/><rect x="6" y="4" width="1" height="1" fill="#2A2A28"/><rect x="9" y="4" width="1" height="1" fill="#2A2A28"/><rect x="7" y="6" width="2" height="1" fill="#2A2A28"/><rect x="4" y="2" width="1" height="2" class="skin"/><rect x="11" y="2" width="1" height="2" class="skin"/><rect x="3" y="4" width="1" height="4" class="shirt"/><rect x="12" y="4" width="1" height="4" class="shirt"/><rect x="4" y="7" width="8" height="5" class="shirt"/><rect x="7" y="7" width="2" height="4" class="tie"/></g></g>
+<rect x="15" y="12" width="6" height="5" fill="#2A2A28"/><rect x="16" y="13" width="4" height="3" fill="#E24B4A"/><rect x="17" y="17" width="2" height="1" fill="#2A2A28"/><rect x="0" y="18" width="24" height="2" fill="#EDD3A0"/><rect x="0" y="20" width="24" height="1" fill="#B8925A"/><rect x="0" y="21" width="24" height="4" fill="#8A8D93"/><rect x="0" y="25" width="24" height="1" fill="#4F4638"/><rect x="2" y="21.5" width="20" height="3" fill="#2A2A28"/><!-- Placa: el nombre del agente va aquí como <text x="12" y="23.7" text-anchor="middle" font-family="Silkscreen" font-size="2.1" fill="#EFE9DA"> -->
+</svg>

@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+.angular/
+
+# Configuración local: rutas, MAC y credenciales. Nunca al repositorio.
+config.local.json
+*.local.json
+.env
+.env.*
+
+# Configuración de IA: vive en un repositorio privado aparte (.git-ai)
+.git-ai/
+CLAUDE.md
+.claude/
+.opencode/
+
+.DS_Store
+Thumbs.db

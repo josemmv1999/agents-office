@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <title>Sala</title>
+        <script src="./support.js"></script>
+    </head>
+    <body>
+        <x-dc>
+            <helmet>
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link
+                    href="https://fonts.googleapis.com/css2?family=VT323&family=Silkscreen&display=swap"
+                    rel="stylesheet"
+                />
+                <style>
+                    body {
+                        margin: 0;
+                        background: #3b352c;
+                    }
+                    a {
+                        color: #2b5797;
+                    }
+                    .px-btn {
+                        font-family: VT323, monospace;
+                        font-size: 20px;
+                        line-height: 1;
+                        padding: 8px 14px;
+                        min-height: 40px;
+                        box-sizing: border-box;
+                        border: 0;
+                        cursor: pointer;
+                        background: #efe9da;
+                        color: #2a2a28;
+                        box-shadow:
+                            inset -3px -3px 0 #b9b6aa,
+                            inset 3px 3px 0 #ffffff,
+                            0 0 0 2px #1b1b1a;
+                        text-decoration: none;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                    }
+                    .px-btn:active {
+                        transform: translate(1px, 1px);
+                    }
+                    .px-btn:focus-visible,
+                    textarea:focus-visible,
+                    input:focus-visible {
+                        outline: 2px dashed #2b5797;
+                        outline-offset: 3px;
+                    }
+                    .px-pri {
+                        background: #2b5797;
+                        color: #ffffff;
+                        box-shadow:
+                            inset -3px -3px 0 #1e3f6e,
+                            inset 3px 3px 0 #5a82bf,
+                            0 0 0 2px #1b1b1a;
+                    }
+                    .memo {
+                        background: #fffef7;
+                        color: #2a2a28;
+                        padding: 14px 18px 16px;
+                        box-shadow:
+                            0 0 0 2px #1b1b1a,
+                            6px 6px 0 #241f18;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 8px;
+                        line-height: 1.25;
+                    }
+                    @keyframes tap {
+                        0%,
+                        100% {
+                            transform: translateY(0);
+                        }
+                        50% {
+                            transform: translateY(-1px);
+                        }
+                    }
+                    @keyframes wave {
+                        0%,
+                        100% {
+                            transform: translateX(0);
+                        }
+                        50% {
+                            transform: translateX(1px);
+                        }
+                    }
+                    .aL {
+                        animation: tap 0.4s steps(1) infinite;
+                    }
+                    .aR {
+                        animation: tap 0.4s steps(1) infinite 0.2s;
+                    }
+                    .wv {
+                        animation: wave 0.6s steps(1) infinite;
+                    }
+                    @media (prefers-reduced-motion: reduce) {
+                        .aL,
+                        .aR,
+                        .wv {
+                            animation: none;
+                        }
+                    }
+                </style>
+            </helmet>
+            <div
+                style="
+                    min-height: 100vh;
+                    background: #3b352c;
+                    color: #efe9da;
+                    font-family: VT323, monospace;
+                    font-size: 20px;
+                "
+            >
+                <div
+                    style="
+                        max-width: 1200px;
+                        margin: 0 auto;
+                        padding: 20px 16px 40px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 20px;
+                    "
+                >
+                    <header
+                        style="
+                            display: flex;
+                            flex-wrap: wrap;
+                            align-items: center;
+                            gap: 12px 20px;
+                        "
+                    >
+                        <a href="Main.dc.html" class="px-btn"
+                            ><svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                                style="margin-right: 8px"
+                            >
+                                <path d="M19 12H5M11 6l-6 6 6 6" /></svg
+                            >Planta OpoPlanner</a
+                        >
+                        <h1
+                            style="
+                                margin: 0;
+                                font-family: Silkscreen, monospace;
+                                font-size: 18px;
+                                font-weight: 400;
+                                padding: 4px 14px;
+                                background: #2b5797;
+                                color: #ffffff;
+                                box-shadow: 0 0 0 2px #1b1b1a;
+                            "
+                        >
+                            web
+                        </h1>
+                        <span style="flex: 1 1 auto; color: #d9d3c0"
+                            >3 agentes</span
+                        >
+                        <span
+                            style="
+                                display: flex;
+                                align-items: center;
+                                gap: 8px;
+                                font-family: Silkscreen, monospace;
+                                font-size: 12px;
+                            "
+                            ><span
+                                style="
+                                    width: 10px;
+                                    height: 10px;
+                                    background: #7fd35a;
+                                    box-shadow: 0 0 0 2px #1b1b1a;
+                                "
+                            ></span
+                            >PC encendido</span
+                        >
+                    </header>
+
+                    <div
+                        style="
+                            display: grid;
+                            grid-template-columns: repeat(auto-fill, 120px);
+                            background: repeating-linear-gradient(
+                                #efe9da 0 50px,
+                                #cfc6b0 50px 55px,
+                                #6b5f4c 55px 154px
+                            );
+                            box-shadow: 0 0 0 2px #1b1b1a;
+                        "
+                    >
+                        <sc-for
+                            list="{{desks}}"
+                            as="d"
+                            hint-placeholder-count="3"
+                        >
+                            <div
+                                style="
+                                    width: 120px;
+                                    display: flex;
+                                    flex-direction: column;
+                                "
+                            >
+                                <svg
+                                    viewBox="0 0 24 26"
+                                    width="120"
+                                    height="130"
+                                    style="display: block"
+                                    shape-rendering="crispEdges"
+                                    role="img"
+                                    aria-label="{{d.aria}}"
+                                >
+                                    <g display="{{d.frame}}">
+                                        <rect
+                                            x="16"
+                                            y="2"
+                                            width="6"
+                                            height="5"
+                                            fill="#B88A4E"
+                                        />
+                                        <rect
+                                            x="17"
+                                            y="3"
+                                            width="4"
+                                            height="3"
+                                            fill="#F7F4EC"
+                                        />
+                                    </g>
+                                    <g display="{{d.cab}}">
+                                        <rect
+                                            x="15"
+                                            y="4"
+                                            width="8"
+                                            height="7"
+                                            fill="#D9D3C0"
+                                        />
+                                        <rect
+                                            x="15"
+                                            y="7"
+                                            width="8"
+                                            height="1"
+                                            fill="#BDB6A2"
+                                        />
+                                        <rect
+                                            x="16"
+                                            y="2"
+                                            width="5"
+                                            height="2"
+                                            fill="#C49A6C"
+                                        />
+                                    </g>
+                                    <g display="{{d.plant}}">
+                                        <rect
+                                            x="17"
+                                            y="3"
+                                            width="4"
+                                            height="2"
+                                            fill="#4F7A3A"
+                                        />
+                                        <rect
+                                            x="16"
+                                            y="5"
+                                            width="6"
+                                            height="3"
+                                            fill="#3F6A2E"
+                                        />
+                                        <rect
+                                            x="18"
+                                            y="8"
+                                            width="2"
+                                            height="2"
+                                            fill="#6B4F33"
+                                        />
+                                    </g>
+                                    <g
+                                        display="{{d.w}}"
+                                        transform="translate(1,6)"
+                                    >
+                                        <rect
+                                            x="4"
+                                            y="5"
+                                            width="8"
+                                            height="3"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="5"
+                                            y="1"
+                                            width="6"
+                                            height="2"
+                                            fill="{{d.hair}}"
+                                        />
+                                        <rect
+                                            x="5"
+                                            y="3"
+                                            width="6"
+                                            height="4"
+                                            fill="{{d.skin}}"
+                                        />
+                                        <rect
+                                            x="6"
+                                            y="4"
+                                            width="1"
+                                            height="1"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="9"
+                                            y="4"
+                                            width="1"
+                                            height="1"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="4"
+                                            y="7"
+                                            width="8"
+                                            height="5"
+                                            fill="{{d.shirt}}"
+                                        />
+                                        <rect
+                                            x="7"
+                                            y="7"
+                                            width="2"
+                                            height="4"
+                                            fill="{{d.tie}}"
+                                        />
+                                        <rect
+                                            class="aL"
+                                            x="3"
+                                            y="10"
+                                            width="2"
+                                            height="2"
+                                            fill="{{d.skin}}"
+                                        />
+                                        <rect
+                                            class="aR"
+                                            x="11"
+                                            y="10"
+                                            width="2"
+                                            height="2"
+                                            fill="{{d.skin}}"
+                                        />
+                                    </g>
+                                    <g
+                                        display="{{d.b}}"
+                                        transform="translate(1,6)"
+                                    >
+                                        <rect
+                                            x="4"
+                                            y="5"
+                                            width="8"
+                                            height="3"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="5"
+                                            y="1"
+                                            width="6"
+                                            height="2"
+                                            fill="{{d.hair}}"
+                                        />
+                                        <rect
+                                            x="5"
+                                            y="3"
+                                            width="6"
+                                            height="4"
+                                            fill="{{d.skin}}"
+                                        />
+                                        <rect
+                                            x="6"
+                                            y="4"
+                                            width="1"
+                                            height="1"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="9"
+                                            y="4"
+                                            width="1"
+                                            height="1"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="4"
+                                            y="7"
+                                            width="8"
+                                            height="5"
+                                            fill="{{d.shirt}}"
+                                        />
+                                        <rect
+                                            x="7"
+                                            y="7"
+                                            width="2"
+                                            height="4"
+                                            fill="{{d.tie}}"
+                                        />
+                                        <rect
+                                            x="3"
+                                            y="10"
+                                            width="2"
+                                            height="2"
+                                            fill="{{d.skin}}"
+                                        />
+                                        <g class="wv">
+                                            <rect
+                                                x="12"
+                                                y="3"
+                                                width="1"
+                                                height="5"
+                                                fill="{{d.shirt}}"
+                                            />
+                                            <rect
+                                                x="12"
+                                                y="1"
+                                                width="2"
+                                                height="2"
+                                                fill="{{d.skin}}"
+                                            />
+                                        </g>
+                                    </g>
+                                    <g
+                                        display="{{d.dn}}"
+                                        transform="translate(1,6)"
+                                    >
+                                        <rect
+                                            x="4"
+                                            y="5"
+                                            width="8"
+                                            height="3"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="5"
+                                            y="1"
+                                            width="6"
+                                            height="2"
+                                            fill="{{d.hair}}"
+                                        />
+                                        <rect
+                                            x="5"
+                                            y="3"
+                                            width="6"
+                                            height="4"
+                                            fill="{{d.skin}}"
+                                        />
+                                        <rect
+                                            x="6"
+                                            y="4"
+                                            width="1"
+                                            height="1"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="9"
+                                            y="4"
+                                            width="1"
+                                            height="1"
+                                            fill="#2A2A28"
+                                        />
+                                        <rect
+                                            x="7"
+                                            y="6"
+                                            width="2"
+                                            height="1"
+                                            fill="#A0705A"
+                                        />
+                                        <rect
+                                            x="4"
+                                            y="7"
+                                            width="8"
+                                            height="5"
+                                            fill="{{d.shirt}}"
+                                        />
+                                        <rect
+                                            x="7"
+                                            y="7"
+                                            width="2"
+                                            height="4"
+                                            fill="{{d.tie}}"
+                                        />
+                                        <rect
+                                            x="3"
+                                            y="7"
+                                            width="1"
+                                            height="5"
+                                            fill="{{d.shirt}}"
+                                        />
+                                        <rect
+                                            x="12"
+                                            y="7"
+                                            width="1"
+                                            height="5"
+                                            fill="{{d.shirt}}"
+                                        />
+                                    </g>
+                                    <rect
+                                        x="15"
+                                        y="12"
+                                        width="6"
+                                        height="5"
+                                        fill="#2A2A28"
+                                    />
+                                    <rect
+                                        x="16"
+                                        y="13"
+                                        width="4"
+                                        height="3"
+                                        fill="{{d.screen}}"
+                                    />
+                                    <rect
+                                        x="17"
+                                        y="17"
+                                        width="2"
+                                        height="1"
+                                        fill="#2A2A28"
+                                    />
+                                    <rect
+                                        x="0"
+                                        y="18"
+                                        width="24"
+                                        height="2"
+                                        fill="#EDD3A0"
+                                    />
+                                    <rect
+                                        x="0"
+                                        y="20"
+                                        width="24"
+                                        height="1"
+                                        fill="#B8925A"
+                                    />
+                                    <rect
+                                        x="0"
+                                        y="21"
+                                        width="24"
+                                        height="4"
+                                        fill="#8A8D93"
+                                    />
+                                    <rect
+                                        x="0"
+                                        y="25"
+                                        width="24"
+                                        height="1"
+                                        fill="#4F4638"
+                                    />
+                                    <rect
+                                        x="2"
+                                        y="21.5"
+                                        width="20"
+                                        height="3"
+                                        fill="#2A2A28"
+                                    />
+                                    <text
+                                        x="12"
+                                        y="23.7"
+                                        text-anchor="middle"
+                                        font-family="Silkscreen, monospace"
+                                        font-size="2.1"
+                                        fill="#EFE9DA"
+                                    >
+                                        {{d.name}}
+                                    </text>
+                                </svg>
+                                <span
+                                    style="
+                                        height: 24px;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        gap: 6px;
+                                        font-size: 18px;
+                                        color: #efe9da;
+                                    "
+                                    ><span
+                                        style="width: 8px; height: 8px; background: {{d.sq}}; box-shadow: 0 0 0 2px #1B1B1A"
+                                    ></span
+                                    >{{d.label}}</span
+                                >
+                            </div>
+                        </sc-for>
+                    </div>
+
+                    <div
+                        style="
+                            display: flex;
+                            flex-wrap: wrap;
+                            gap: 28px;
+                            align-items: flex-start;
+                        "
+                    >
+                        <section
+                            aria-label="Memorandos de los agentes"
+                            style="
+                                flex: 999 1 520px;
+                                min-width: 0;
+                                display: flex;
+                                flex-direction: column;
+                                gap: 22px;
+                            "
+                        >
+                            <article
+                                class="memo"
+                                style="
+                                    box-shadow:
+                                        0 0 0 2px #1b1b1a,
+                                        6px 6px 0 #241f18,
+                                        inset 0 6px 0 #e3b437;
+                                "
+                            >
+                                <div
+                                    style="
+                                        display: flex;
+                                        flex-wrap: wrap;
+                                        align-items: baseline;
+                                        gap: 4px 14px;
+                                        padding-top: 4px;
+                                    "
+                                >
+                                    <span
+                                        style="
+                                            font-family: Silkscreen, monospace;
+                                            font-size: 12px;
+                                        "
+                                        >Memo</span
+                                    ><span style="flex: 1 1 auto"
+                                        >De:
+                                        <strong
+                                            style="
+                                                font-weight: 400;
+                                                font-family:
+                                                    Silkscreen, monospace;
+                                                font-size: 13px;
+                                            "
+                                            >fix-login</strong
+                                        ></span
+                                    ><span style="color: #5f5e5a"
+                                        >hace 3 min · Opus</span
+                                    >
+                                </div>
+                                <h2
+                                    style="
+                                        margin: 0;
+                                        font-size: 24px;
+                                        font-weight: 400;
+                                        border-bottom: 2px solid #2a2a28;
+                                        padding-bottom: 4px;
+                                    "
+                                >
+                                    Te espero: necesito un permiso
+                                </h2>
+                                <p style="margin: 0">
+                                    No sigo hasta que lo apruebes. Aquí no se
+                                    aprueban permisos: entra en mi sesión.
+                                </p>
+                                <div
+                                    style="
+                                        display: flex;
+                                        flex-wrap: wrap;
+                                        gap: 10px;
+                                        align-items: center;
+                                    "
+                                >
+                                    <code
+                                        style="
+                                            flex: 1 1 220px;
+                                            font-family: VT323, monospace;
+                                            font-size: 20px;
+                                            background: #2a2a28;
+                                            color: #efe9da;
+                                            padding: 8px 12px;
+                                        "
+                                        >&gt; claude attach 7c5dcf5d</code
+                                    >
+                                    <button type="button" class="px-btn">
+                                        Copiar
+                                    </button>
+                                </div>
+                                <label for="reply" style="margin-top: 6px"
+                                    >Contestarle:</label
+                                >
+                                <div
+                                    style="
+                                        display: flex;
+                                        flex-wrap: wrap;
+                                        gap: 10px;
+                                    "
+                                >
+                                    <input
+                                        id="reply"
+                                        type="text"
+                                        placeholder="usa la tabla users"
+                                        style="
+                                            flex: 1 1 220px;
+                                            font-family: VT323, monospace;
+                                            font-size: 20px;
+                                            padding: 6px 10px;
+                                            min-height: 40px;
+                                            box-sizing: border-box;
+                                            border: 0;
+                                            background: #ffffff;
+                                            color: #2a2a28;
+                                            box-shadow:
+                                                inset 2px 2px 0 #8a8d93,
+                                                0 0 0 2px #1b1b1a;
+                                        "
+                                    />
+                                    <button type="button" class="px-btn">
+                                        Enviar
+                                    </button>
+                                </div>
+                            </article>
+
+                            <article class="memo">
+                                <div
+                                    style="
+                                        display: flex;
+                                        flex-wrap: wrap;
+                                        align-items: baseline;
+                                        gap: 4px 14px;
+                                    "
+                                >
+                                    <span
+                                        style="
+                                            font-family: Silkscreen, monospace;
+                                            font-size: 12px;
+                                        "
+                                        >Memo</span
+                                    ><span style="flex: 1 1 auto"
+                                        >De:
+                                        <strong
+                                            style="
+                                                font-weight: 400;
+                                                font-family:
+                                                    Silkscreen, monospace;
+                                                font-size: 13px;
+                                            "
+                                            >estilos-pdf</strong
+                                        ></span
+                                    ><span style="color: #5f5e5a"
+                                        >hace 1 h · DeepSeek</span
+                                    >
+                                </div>
+                                <h2
+                                    style="
+                                        margin: 0;
+                                        font-size: 24px;
+                                        font-weight: 400;
+                                        border-bottom: 2px solid #2a2a28;
+                                        padding-bottom: 4px;
+                                    "
+                                >
+                                    Informe final
+                                </h2>
+                                <div
+                                    style="
+                                        display: flex;
+                                        flex-wrap: wrap;
+                                        gap: 8px 32px;
+                                    "
+                                >
+                                    <div style="flex: 1 1 180px">
+                                        <h3
+                                            style="
+                                                margin: 0;
+                                                font-family:
+                                                    Silkscreen, monospace;
+                                                font-size: 12px;
+                                                font-weight: 400;
+                                                color: #3b6d11;
+                                            "
+                                        >
+                                            Hecho
+                                        </h3>
+                                        <p style="margin: 2px 0 0">
+                                            - Márgenes del PDF de exámenes<br />-
+                                            Tipografía de los enunciados
+                                        </p>
+                                    </div>
+                                    <div style="flex: 1 1 180px">
+                                        <h3
+                                            style="
+                                                margin: 0;
+                                                font-family:
+                                                    Silkscreen, monospace;
+                                                font-size: 12px;
+                                                font-weight: 400;
+                                                color: #5f5e5a;
+                                            "
+                                        >
+                                            Pendiente
+                                        </h3>
+                                        <p style="margin: 2px 0 0">
+                                            - Probar la impresión en Safari
+                                        </p>
+                                    </div>
+                                    <div style="flex: 1 1 180px">
+                                        <h3
+                                            style="
+                                                margin: 0;
+                                                font-family:
+                                                    Silkscreen, monospace;
+                                                font-size: 12px;
+                                                font-weight: 400;
+                                                color: #8a5a00;
+                                            "
+                                        >
+                                            Decisiones
+                                        </h3>
+                                        <p style="margin: 2px 0 0">
+                                            - ¿Solo A4 o también carta?
+                                        </p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <a href="Resumen.dc.html" class="px-btn"
+                                        >PR #41 por revisar</a
+                                    >
+                                </div>
+                            </article>
+
+                            <article class="memo">
+                                <div
+                                    style="
+                                        display: flex;
+                                        flex-wrap: wrap;
+                                        align-items: baseline;
+                                        gap: 4px 14px;
+                                    "
+                                >
+                                    <span
+                                        style="
+                                            font-family: Silkscreen, monospace;
+                                            font-size: 12px;
+                                        "
+                                        >Memo</span
+                                    ><span style="flex: 1 1 auto"
+                                        >De:
+                                        <strong
+                                            style="
+                                                font-weight: 400;
+                                                font-family:
+                                                    Silkscreen, monospace;
+                                                font-size: 13px;
+                                            "
+                                            >calendario</strong
+                                        ></span
+                                    ><span style="color: #5f5e5a"
+                                        >hace 12 min · Opus</span
+                                    >
+                                </div>
+                                <h2
+                                    style="
+                                        margin: 0;
+                                        font-size: 24px;
+                                        font-weight: 400;
+                                        border-bottom: 2px solid #2a2a28;
+                                        padding-bottom: 4px;
+                                    "
+                                >
+                                    En ello
+                                </h2>
+                                <p style="margin: 0">
+                                    Vista semanal del calendario de estudio.
+                                </p>
+                            </article>
+                        </section>
+
+                        <aside
+                            aria-label="Solicitud de tarea"
+                            style="
+                                flex: 1 1 340px;
+                                display: flex;
+                                flex-direction: column;
+                                gap: 18px;
+                            "
+                        >
+                            <form
+                                class="memo"
+                                style="background: #f7f4ec; gap: 10px"
+                                onSubmit="{{noop}}"
+                            >
+                                <div
+                                    style="
+                                        display: flex;
+                                        justify-content: space-between;
+                                        align-items: baseline;
+                                        gap: 10px;
+                                        border-bottom: 2px solid #2a2a28;
+                                        padding-bottom: 6px;
+                                    "
+                                >
+                                    <h2
+                                        style="
+                                            margin: 0;
+                                            font-family: Silkscreen, monospace;
+                                            font-size: 14px;
+                                            font-weight: 400;
+                                        "
+                                    >
+                                        Solicitud de tarea
+                                    </h2>
+                                    <span style="color: #5f5e5a"
+                                        >Nº 0042 · sala web</span
+                                    >
+                                </div>
+                                <label for="task">Qué tiene que hacer:</label>
+                                <textarea
+                                    id="task"
+                                    rows="4"
+                                    style="
+                                        font-family: VT323, monospace;
+                                        font-size: 20px;
+                                        line-height: 28px;
+                                        padding: 4px 10px;
+                                        border: 0;
+                                        resize: vertical;
+                                        box-sizing: border-box;
+                                        width: 100%;
+                                        color: #2a2a28;
+                                        background: repeating-linear-gradient(
+                                            #ffffff 0 27px,
+                                            #c9d8e4 27px 28px
+                                        );
+                                        box-shadow: 0 0 0 2px #1b1b1a;
+                                    "
+                                >
+Añadir un filtro por tema en el calendario y guardarlo en la API</textarea>
+                                <button
+                                    type="button"
+                                    class="px-btn"
+                                    onClick="{{ask}}"
+                                >
+                                    Pasar al jefe
+                                </button>
+
+                                <sc-if
+                                    value="{{asked}}"
+                                    hint-placeholder-val="{{ true }}"
+                                >
+                                    <div
+                                        style="
+                                            display: flex;
+                                            gap: 10px;
+                                            align-items: flex-end;
+                                            margin-top: 6px;
+                                        "
+                                    >
+                                        <svg
+                                            viewBox="0 0 16 13"
+                                            width="64"
+                                            height="52"
+                                            shape-rendering="crispEdges"
+                                            aria-hidden="true"
+                                            style="flex: none"
+                                        >
+                                            <rect
+                                                x="3"
+                                                y="2"
+                                                width="10"
+                                                height="6"
+                                                fill="#2A2A28"
+                                            />
+                                            <rect
+                                                x="5"
+                                                y="1"
+                                                width="6"
+                                                height="2"
+                                                fill="#8A8D93"
+                                            />
+                                            <rect
+                                                x="5"
+                                                y="3"
+                                                width="6"
+                                                height="4"
+                                                fill="#E8B98F"
+                                            />
+                                            <rect
+                                                x="6"
+                                                y="4"
+                                                width="1"
+                                                height="1"
+                                                fill="#2A2A28"
+                                            />
+                                            <rect
+                                                x="9"
+                                                y="4"
+                                                width="1"
+                                                height="1"
+                                                fill="#2A2A28"
+                                            />
+                                            <rect
+                                                x="4"
+                                                y="7"
+                                                width="8"
+                                                height="6"
+                                                fill="#3B3B46"
+                                            />
+                                            <rect
+                                                x="6"
+                                                y="7"
+                                                width="4"
+                                                height="1"
+                                                fill="#F4F4F0"
+                                            />
+                                            <rect
+                                                x="7"
+                                                y="8"
+                                                width="2"
+                                                height="4"
+                                                fill="#A8402E"
+                                            />
+                                        </svg>
+                                        <div
+                                            style="
+                                                display: flex;
+                                                align-items: flex-end;
+                                            "
+                                        >
+                                            <div
+                                                style="
+                                                    width: 8px;
+                                                    height: 8px;
+                                                    background: #ffffff;
+                                                    box-shadow:
+                                                        0 2px 0 #1b1b1a,
+                                                        -2px 0 0 #1b1b1a,
+                                                        -2px 2px 0 #1b1b1a;
+                                                    margin-bottom: 8px;
+                                                "
+                                            ></div>
+                                            <div
+                                                role="status"
+                                                style="
+                                                    background: #ffffff;
+                                                    color: #2a2a28;
+                                                    padding: 8px 12px;
+                                                    box-shadow: 0 0 0 2px
+                                                        #1b1b1a;
+                                                "
+                                            >
+                                                <p
+                                                    style="
+                                                        margin: 0;
+                                                        font-family:
+                                                            Silkscreen,
+                                                            monospace;
+                                                        font-size: 12px;
+                                                    "
+                                                >
+                                                    Jefe de planta
+                                                </p>
+                                                <p style="margin: 2px 0 0">
+                                                    Compleja: toca web y api a
+                                                    la vez. Para Opus.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <fieldset
+                                        style="
+                                            border: 0;
+                                            margin: 4px 0 0;
+                                            padding: 0;
+                                            display: flex;
+                                            flex-direction: column;
+                                            gap: 6px;
+                                        "
+                                    >
+                                        <legend
+                                            style="
+                                                padding: 0;
+                                                margin-bottom: 4px;
+                                            "
+                                        >
+                                            Modelo:
+                                        </legend>
+                                        <label
+                                            style="
+                                                display: flex;
+                                                align-items: center;
+                                                gap: 10px;
+                                                min-height: 32px;
+                                            "
+                                            ><input
+                                                type="radio"
+                                                name="model"
+                                                checked
+                                                style="
+                                                    width: 18px;
+                                                    height: 18px;
+                                                    accent-color: #2b5797;
+                                                "
+                                            />Opus</label
+                                        >
+                                        <label
+                                            style="
+                                                display: flex;
+                                                align-items: center;
+                                                gap: 10px;
+                                                min-height: 32px;
+                                                color: #5f5e5a;
+                                            "
+                                            ><input
+                                                type="radio"
+                                                name="model"
+                                                disabled
+                                                style="
+                                                    width: 18px;
+                                                    height: 18px;
+                                                "
+                                            />DeepSeek (no permitido en esta
+                                            sala)</label
+                                        >
+                                    </fieldset>
+                                    <button type="button" class="px-btn px-pri">
+                                        Lanzar agente
+                                    </button>
+                                </sc-if>
+                            </form>
+                        </aside>
+                    </div>
+                </div>
+            </div>
+        </x-dc>
+        <script
+            type="text/x-dc"
+            data-dc-script
+            data-props='{"$preview":{"width":1280,"height":1000}}'
+        >
+            class Component extends DCLogic {
+              constructor(props) {
+                super(props);
+                this.state = { asked: true };
+              }
+              renderVals() {
+                const on = (v) => (v ? 'inline' : 'none');
+                const mk = (name, st, label, sq, screen, deco, look) => ({
+                  ...look, name, label, sq, screen, aria: name + ', ' + label,
+                  frame: on(deco === 'f'), cab: on(deco === 'c'), plant: on(deco === 'p'),
+                  w: on(st === 'working'), b: on(st === 'blocked'), dn: on(st === 'done')
+                });
+                return {
+                  asked: this.state.asked,
+                  ask: () => this.setState({ asked: true }),
+                  noop: (e) => e.preventDefault(),
+                  desks: [
+                    mk('calendario', 'working', 'trabajando', '#3A6FD8', '#3A6FD8', 'f', { hair: '#4A3A2A', skin: '#E8B98F', shirt: '#F4F4F0', tie: '#2B5797' }),
+                    mk('fix-login', 'blocked', 'te espera', '#E3B437', '#E3B437', 'c', { hair: '#C9A15A', skin: '#F0C9A0', shirt: '#BFD8F2', tie: '#3B3B46' }),
+                    mk('estilos-pdf', 'done', 'terminado', '#7FA65A', '#7FA65A', 'p', { hair: '#2A2A28', skin: '#B9825A', shirt: '#F4F4F0', tie: '#A8402E' })
+                  ]
+                };
+              }
+            }
+        </script>
+    </body>
+</html>

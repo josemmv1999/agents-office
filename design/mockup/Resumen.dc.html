@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <title>Tablón del proyecto</title>
+        <script src="./support.js"></script>
+    </head>
+    <body>
+        <x-dc>
+            <helmet>
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link
+                    href="https://fonts.googleapis.com/css2?family=VT323&family=Silkscreen&display=swap"
+                    rel="stylesheet"
+                />
+                <style>
+                    body {
+                        margin: 0;
+                        background: #3b352c;
+                    }
+                    a {
+                        color: #1e3f6e;
+                    }
+                    .px-btn {
+                        font-family: VT323, monospace;
+                        font-size: 20px;
+                        line-height: 1;
+                        padding: 8px 14px;
+                        min-height: 40px;
+                        box-sizing: border-box;
+                        border: 0;
+                        cursor: pointer;
+                        background: #efe9da;
+                        color: #2a2a28;
+                        box-shadow:
+                            inset -3px -3px 0 #b9b6aa,
+                            inset 3px 3px 0 #ffffff,
+                            0 0 0 2px #1b1b1a;
+                        text-decoration: none;
+                        display: inline-flex;
+                        align-items: center;
+                    }
+                    .px-btn:focus-visible,
+                    a:focus-visible {
+                        outline: 2px dashed #e3b437;
+                        outline-offset: 3px;
+                    }
+                    .note {
+                        color: #2a2a28;
+                        padding: 10px 12px 12px;
+                        box-shadow:
+                            0 0 0 2px #1b1b1a,
+                            4px 4px 0 #5c3f22;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 2px;
+                        line-height: 1.2;
+                    }
+                    .pin {
+                        width: 10px;
+                        height: 10px;
+                        background: #a8402e;
+                        box-shadow: 0 0 0 2px #1b1b1a;
+                        align-self: center;
+                        margin-bottom: 4px;
+                    }
+                    .src {
+                        font-family: Silkscreen, monospace;
+                        font-size: 11px;
+                        color: #444441;
+                    }
+                    .col {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 14px;
+                    }
+                    .col h2 {
+                        margin: 0;
+                        font-family: Silkscreen, monospace;
+                        font-size: 13px;
+                        font-weight: 400;
+                        background: #fffef7;
+                        color: #2a2a28;
+                        padding: 6px 10px;
+                        box-shadow: 0 0 0 2px #1b1b1a;
+                        align-self: flex-start;
+                    }
+                </style>
+            </helmet>
+            <div
+                style="
+                    min-height: 100vh;
+                    background: #3b352c;
+                    color: #efe9da;
+                    font-family: VT323, monospace;
+                    font-size: 20px;
+                "
+            >
+                <div
+                    style="
+                        max-width: 1200px;
+                        margin: 0 auto;
+                        padding: 20px 16px 40px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 18px;
+                    "
+                >
+                    <header
+                        style="
+                            display: flex;
+                            flex-wrap: wrap;
+                            align-items: center;
+                            gap: 12px 20px;
+                        "
+                    >
+                        <a href="Main.dc.html" class="px-btn"
+                            ><svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                                style="margin-right: 8px"
+                            >
+                                <path d="M19 12H5M11 6l-6 6 6 6" /></svg
+                            >Planta OpoPlanner</a
+                        >
+                        <h1
+                            style="
+                                margin: 0;
+                                font-size: 28px;
+                                font-weight: 400;
+                                flex: 1 1 auto;
+                            "
+                        >
+                            Tablón de OpoPlanner
+                        </h1>
+                        <span style="color: #d9d3c0"
+                            >Último correo: hoy, 08:00</span
+                        >
+                    </header>
+
+                    <div
+                        style="
+                            background: #b98a57;
+                            border: 12px solid #8c6a47;
+                            box-shadow:
+                                0 0 0 2px #1b1b1a,
+                                inset 0 0 0 2px #6b4f33;
+                            padding: 20px;
+                            display: grid;
+                            grid-template-columns: repeat(
+                                auto-fit,
+                                minmax(240px, 1fr)
+                            );
+                            gap: 24px 20px;
+                            align-items: start;
+                        "
+                    >
+                        <section class="col">
+                            <h2>Te esperan</h2>
+                            <div class="note" style="background: #f7e27a">
+                                <span class="pin"></span
+                                ><span>Aprobar un permiso</span
+                                ><span class="src">web / fix-login</span>
+                            </div>
+                            <div class="note" style="background: #f7e27a">
+                                <span class="pin"></span
+                                ><span>¿Solo A4 o también carta?</span
+                                ><span class="src">web / estilos-pdf</span>
+                            </div>
+                            <div class="note" style="background: #f7e27a">
+                                <span class="pin"></span
+                                ><span>¿Borrar la tabla antigua al migrar?</span
+                                ><span class="src">api / migracion</span>
+                            </div>
+                        </section>
+
+                        <section class="col">
+                            <h2>PRs por revisar</h2>
+                            <div
+                                class="note"
+                                style="
+                                    background: #ffffff;
+                                    box-shadow:
+                                        0 0 0 2px #1b1b1a,
+                                        4px 4px 0 #5c3f22,
+                                        inset 0 4px 0 #2b5797;
+                                "
+                            >
+                                <span
+                                    class="pin"
+                                    style="background: #2b5797"
+                                ></span
+                                ><a href="#">#41 Estilos del PDF de exámenes</a
+                                ><span class="src">+182 −40 · hace 1 h</span>
+                            </div>
+                            <div
+                                class="note"
+                                style="
+                                    background: #ffffff;
+                                    box-shadow:
+                                        0 0 0 2px #1b1b1a,
+                                        4px 4px 0 #5c3f22,
+                                        inset 0 4px 0 #2b5797;
+                                "
+                            >
+                                <span
+                                    class="pin"
+                                    style="background: #2b5797"
+                                ></span
+                                ><a href="#">#39 Exportar el progreso a CSV</a
+                                ><span class="src">+256 −12 · ayer</span>
+                            </div>
+                        </section>
+
+                        <section class="col">
+                            <h2>Hecho hoy</h2>
+                            <div class="note" style="background: #cfe6b5">
+                                <span
+                                    class="pin"
+                                    style="background: #3b6d11"
+                                ></span
+                                ><span>Márgenes y tipografía del PDF</span
+                                ><span class="src">web / estilos-pdf</span>
+                            </div>
+                            <div class="note" style="background: #cfe6b5">
+                                <span
+                                    class="pin"
+                                    style="background: #3b6d11"
+                                ></span
+                                ><span>Exportar el progreso a CSV</span
+                                ><span class="src">api / exportar</span>
+                            </div>
+                            <div class="note" style="background: #cfe6b5">
+                                <span
+                                    class="pin"
+                                    style="background: #3b6d11"
+                                ></span
+                                ><span>README con los comandos</span
+                                ><span class="src">docs / readme</span>
+                            </div>
+                        </section>
+
+                        <section class="col">
+                            <h2>Pendiente</h2>
+                            <div class="note" style="background: #bfd8f2">
+                                <span
+                                    class="pin"
+                                    style="background: #3b3b46"
+                                ></span
+                                ><span>Probar la impresión en Safari</span
+                                ><span class="src">web / estilos-pdf</span>
+                            </div>
+                            <div class="note" style="background: #bfd8f2">
+                                <span
+                                    class="pin"
+                                    style="background: #3b3b46"
+                                ></span
+                                ><span
+                                    >Repetir la migración: falló al crear el
+                                    índice</span
+                                ><span class="src">api / migracion</span>
+                            </div>
+                            <div class="note" style="background: #bfd8f2">
+                                <span
+                                    class="pin"
+                                    style="background: #3b3b46"
+                                ></span
+                                ><span
+                                    >Vista semanal del calendario, en
+                                    marcha</span
+                                ><span class="src">web / calendario</span>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </x-dc>
+        <script
+            type="text/x-dc"
+            data-dc-script
+            data-props='{"$preview":{"width":1280,"height":640}}'
+        >
+            class Component extends DCLogic {
+              renderVals() {
+                return {};
+              }
+            }
+        </script>
+    </body>
+</html>

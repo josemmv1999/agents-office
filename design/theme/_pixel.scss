@@ -1,0 +1,333 @@
+// Tema pixel encima de Bootstrap. Se importa después de Bootstrap en styles.scss.
+
+@use "tokens";
+
+$outline: 0 0 0 0.125rem var(--ao-outline);
+
+@mixin bevel($face, $light, $dark) {
+    background: $face;
+    box-shadow:
+        inset -0.1875rem -0.1875rem 0 $dark,
+        inset 0.1875rem 0.1875rem 0 $light,
+        $outline;
+}
+
+// Botones: siempre clases de Bootstrap; esto solo cambia el aspecto.
+.btn {
+    --bs-btn-font-family: "VT323", monospace;
+    --bs-btn-font-size: 1.25rem;
+    --bs-btn-line-height: 1;
+    --bs-btn-padding-y: 0.5rem;
+    --bs-btn-padding-x: 0.875rem;
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: 0;
+    transition: none;
+    color: var(--ao-ink);
+    @include bevel(var(--ao-wall), var(--ao-bevel-light), var(--ao-bevel-dark));
+
+    &:hover {
+        color: var(--ao-ink);
+    }
+
+    &:active {
+        transform: translate(0.0625rem, 0.0625rem);
+    }
+
+    &:focus-visible {
+        outline: 0.125rem dashed var(--ao-lit);
+        outline-offset: 0.1875rem;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+    }
+}
+
+.btn-primary {
+    color: #fff;
+    @include bevel(
+        var(--bs-primary),
+        var(--ao-primary-light),
+        var(--ao-primary-dark)
+    );
+
+    &:hover,
+    &:disabled {
+        color: #fff;
+        @include bevel(
+            var(--bs-primary),
+            var(--ao-primary-light),
+            var(--ao-primary-dark)
+        );
+    }
+}
+
+.btn-outline-primary {
+    color: var(--bs-primary);
+}
+
+// Botón de planta seleccionada: luz de ascensor.
+.btn.is-lit {
+    @include bevel(var(--ao-lit), var(--ao-lit-light), var(--ao-lit-dark));
+}
+
+// Carga dentro del propio botón: puntos que avanzan.
+.btn.is-loading {
+    cursor: progress;
+
+    &::after {
+        content: "";
+        display: inline-block;
+        width: 1.5em;
+        text-align: left;
+        animation: ao-dots 1.2s steps(1) infinite;
+    }
+}
+
+// Escena
+.ao-scene {
+    background: var(--ao-outside);
+    color: var(--ao-wall);
+    min-height: 100dvh;
+}
+
+.ao-scene--night {
+    background: var(--ao-outside-night);
+}
+
+.ao-heading {
+    font-family: "Silkscreen", monospace;
+    font-weight: 400;
+}
+
+// Zona de la planta: pared, zócalo y moqueta. Las mesas miden 7.5rem × 8.125rem.
+.ao-zone {
+    border-left: 0.625rem solid var(--ao-pillar);
+    box-shadow: inset 0.1875rem 0 0 var(--ao-wall-base);
+    background: var(--ao-carpet);
+}
+
+.ao-zone__floor {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 7.5rem);
+    background: repeating-linear-gradient(
+        var(--ao-wall) 0 3.125rem,
+        var(--ao-wall-base) 3.125rem 3.4375rem,
+        var(--ao-carpet) 3.4375rem 9.625rem
+    );
+}
+
+// Cartel colgado del techo con dos cables.
+.ao-sign {
+    font-family: "Silkscreen", monospace;
+    font-size: 0.8125rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--ao-sign-room);
+    color: #fff;
+    text-decoration: none;
+    box-shadow: $outline;
+}
+
+.ao-sign--boss {
+    background: var(--ao-sign-boss);
+}
+
+.ao-sign__wires {
+    width: 5rem;
+    height: 0.625rem;
+    border-inline: 0.125rem solid var(--ao-ink);
+}
+
+// Mesa: sprite + línea de estado.
+.ao-desk {
+    width: 7.5rem;
+    text-decoration: none;
+    color: var(--ao-wall);
+
+    &:focus-visible {
+        outline: 0.125rem dashed var(--ao-lit);
+        outline-offset: 0.1875rem;
+    }
+}
+
+.ao-sprite {
+    display: block;
+    shape-rendering: crispEdges;
+}
+
+// Cuadradito de estado. El texto siempre acompaña: el color nunca va solo.
+.ao-state-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    box-shadow: $outline;
+
+    &--working {
+        background: var(--ao-working);
+    }
+    &--blocked {
+        background: var(--ao-blocked);
+    }
+    &--done {
+        background: var(--ao-done);
+    }
+    &--failed {
+        background: var(--ao-failed);
+    }
+    &--stopped {
+        background: var(--ao-stopped);
+    }
+}
+
+.ao-state-ink {
+    &--working {
+        color: var(--ao-working-ink);
+    }
+    &--blocked {
+        color: var(--ao-blocked-ink);
+    }
+    &--done {
+        color: var(--ao-done-ink);
+    }
+    &--failed {
+        color: var(--ao-failed-ink);
+    }
+    &--stopped {
+        color: var(--ao-stopped-ink);
+    }
+}
+
+// Pizarra blanca con marco.
+.ao-whiteboard {
+    background: var(--ao-whiteboard);
+    color: var(--ao-ink);
+    border: 0.375rem solid var(--ao-whiteboard-frame);
+    box-shadow: $outline;
+}
+
+// Nota de papel (aviso del PC dormido, memos).
+.ao-paper {
+    background: var(--ao-paper);
+    color: var(--ao-ink);
+    box-shadow:
+        $outline,
+        0.375rem 0.375rem 0 #000;
+}
+
+.ao-paper__label {
+    font-family: "Silkscreen", monospace;
+    font-size: 0.75rem;
+    border-bottom: 0.125rem solid var(--ao-ink);
+    padding-bottom: 0.375rem;
+}
+
+// Luz del PC en la cabecera.
+.ao-led {
+    width: 0.625rem;
+    height: 0.625rem;
+    box-shadow: $outline;
+
+    &--on {
+        background: var(--ao-pc-on);
+    }
+    &--off {
+        background: var(--ao-pc-off);
+    }
+    &--waking {
+        background: var(--ao-pc-waking);
+        animation: ao-blink 2s steps(1) infinite;
+    }
+}
+
+// Animaciones de los sprites. Siempre steps(): nada suave.
+.ao-tap-l {
+    animation: ao-tap 0.4s steps(1) infinite;
+}
+.ao-tap-r {
+    animation: ao-tap 0.4s steps(1) infinite 0.2s;
+}
+.ao-wave {
+    animation: ao-wave 0.6s steps(1) infinite;
+}
+.ao-zz-1 {
+    animation: ao-zz 1.6s steps(1) infinite;
+}
+.ao-zz-2 {
+    animation: ao-zz 1.6s steps(1) infinite 0.8s;
+}
+.ao-shake {
+    animation: ao-shake 0.3s steps(1) infinite;
+}
+
+@keyframes ao-tap {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-1px);
+    }
+}
+@keyframes ao-wave {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(1px);
+    }
+}
+@keyframes ao-zz {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.3;
+    }
+}
+@keyframes ao-shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(0.5px);
+    }
+}
+@keyframes ao-blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.25;
+    }
+}
+@keyframes ao-dots {
+    0% {
+        content: "";
+    }
+    25% {
+        content: ".";
+    }
+    50% {
+        content: "..";
+    }
+    75% {
+        content: "...";
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ao-tap-l,
+    .ao-tap-r,
+    .ao-wave,
+    .ao-zz-1,
+    .ao-zz-2,
+    .ao-shake,
+    .ao-led--waking,
+    .btn.is-loading::after {
+        animation: none;
+    }
+}
