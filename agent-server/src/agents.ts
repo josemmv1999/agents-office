@@ -13,8 +13,9 @@ export interface ParsedAgent {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+const AGENT_STATES: readonly string[] = ['working', 'blocked', 'done', 'failed', 'stopped'];
 function isAgentState(value: unknown): value is AgentState {
-  return value === 'working' || value === 'blocked' || value === 'done' || value === 'failed' || value === 'stopped';
+  return typeof value === 'string' && AGENT_STATES.includes(value);
 }
 function parseAgent(value: unknown): ParsedAgent | null {
   if (!isRecord(value) || value.kind !== 'background') return null;
@@ -35,12 +36,7 @@ function parseAgent(value: unknown): ParsedAgent | null {
 export function parseCliAgents(raw: string): ParsedAgent[] {
   const parsed: unknown = JSON.parse(raw);
   if (!Array.isArray(parsed)) throw new Error('CLI output is not an array');
-  const agents: ParsedAgent[] = [];
-  for (const entry of parsed) {
-    const agent = parseAgent(entry);
-    if (agent !== null) agents.push(agent);
-  }
-  return agents;
+  return parsed.map(parseAgent).filter((agent): agent is ParsedAgent => agent !== null);
 }
 function normalizePath(value: string): string {
   const normalized = resolve(value);
@@ -52,34 +48,21 @@ function isWithin(parent: string, child: string): boolean {
 }
 export function assignDepartment(cwd: string, floors: readonly FloorConfig[]): string | null {
   const normalizedCwd = normalizePath(cwd);
-  let departmentId: string | null = null;
-  let longest = -1;
-  for (const floor of floors) {
-    for (const department of floor.departments) {
-      const path = normalizePath(department.path);
-      if (isWithin(path, normalizedCwd) && path.length > longest) {
-        departmentId = department.id;
-        longest = path.length;
-      }
-    }
-  }
-  return departmentId;
+  const best = floors.flatMap((floor) => floor.departments).reduce<{ id: string; length: number } | null>((current, department) => {
+    const path = normalizePath(department.path);
+    if (!isWithin(path, normalizedCwd)) return current;
+    if (current !== null && current.length >= path.length) return current;
+    return { id: department.id, length: path.length };
+  }, null);
+  return best?.id ?? null;
 }
 export function toAgents(parsed: readonly ParsedAgent[], floors: readonly FloorConfig[]): Agent[] {
-  const agents: Agent[] = [];
-  for (const agent of parsed) {
+  return parsed.flatMap((agent) => {
     const departmentId = assignDepartment(agent.cwd, floors);
-    if (departmentId === null) continue;
-    agents.push({
-      id: agent.id,
-      name: agent.name,
-      departmentId,
-      state: agent.state,
-      waitingFor: agent.waitingFor,
-      startedAt: agent.startedAt,
-    });
-  }
-  return agents;
+    return departmentId === null
+      ? []
+      : [{ id: agent.id, name: agent.name, departmentId, state: agent.state, waitingFor: agent.waitingFor, startedAt: agent.startedAt }];
+  });
 }
 export function publicFloors(floors: readonly FloorConfig[]): Floor[] {
   return floors.map((floor) => ({
