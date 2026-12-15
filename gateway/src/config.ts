@@ -1,0 +1,69 @@
+import { readFileSync, statSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
+export interface GatewayConfig { port: number; allowedOrigins: string[]; pcUrl: string; webDir: string }
+export class ConfigError extends Error {
+  constructor(errors: string[]) {
+    super(`Invalid config:\n- ${errors.join('\n- ')}`);
+    this.name = 'ConfigError';
+  }
+}
+const ORIGIN_PROTOCOLS: readonly string[] = ['http:', 'https:'];
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+function parsePort(value: unknown, errors: string[]): number | null {
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 65535) return value;
+  errors.push('port must be an integer between 1 and 65535');
+  return null;
+}
+function isOriginUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return ORIGIN_PROTOCOLS.includes(url.protocol) && url.origin === value;
+  } catch {
+    return false;
+  }
+}
+function parseOrigins(value: unknown, errors: string[]): string[] | null {
+  if (!Array.isArray(value) || value.length === 0) {
+    errors.push('allowedOrigins must be an array with at least one origin');
+    return null;
+  }
+  return value.flatMap((origin, index) => {
+    if (isOriginUrl(origin)) return [origin];
+    errors.push(`allowedOrigins[${index}] must be a valid origin URL`);
+    return [];
+  });
+}
+function parseWebDir(value: unknown, errors: string[]): string | null {
+  if (typeof value !== 'string' || !isAbsolute(value)) {
+    errors.push('webDir must be an absolute path');
+    return null;
+  }
+  try {
+    if (statSync(value).isDirectory()) return value;
+  } catch {}
+  errors.push('webDir does not exist or is not a directory');
+  return null;
+}
+export function validateConfig(value: unknown): GatewayConfig {
+  if (!isRecord(value)) throw new ConfigError(['config must be an object']);
+  const errors: string[] = [];
+  const port = parsePort(value.port, errors);
+  const allowedOrigins = parseOrigins(value.allowedOrigins, errors);
+  const pcUrl = isOriginUrl(value.pcUrl) ? value.pcUrl : null;
+  if (pcUrl === null) errors.push('pcUrl must be a valid origin URL');
+  const webDir = parseWebDir(value.webDir, errors);
+  if (port === null || allowedOrigins === null || pcUrl === null || webDir === null || errors.length > 0) throw new ConfigError(errors);
+  return { port, allowedOrigins, pcUrl, webDir };
+}
+function readText(filePath: string): string {
+  try { return readFileSync(filePath, 'utf8'); } catch { throw new ConfigError([`cannot read config file "${filePath}"`]); }
+}
+function parseJson(raw: string, filePath: string): unknown {
+  try { return JSON.parse(raw); } catch { throw new ConfigError([`config file "${filePath}" is not valid JSON`]); }
+}
+export function loadConfig(filePath: string): GatewayConfig {
+  return validateConfig(parseJson(readText(filePath), filePath));
+}
