@@ -22,7 +22,11 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
 function sendError(res: ServerResponse, status: number, error: ApiError['error']): void {
   sendJson(res, status, { error });
 }
-export function isOriginAllowed(origin: string | undefined, method: string, allowedOrigins: readonly string[]): boolean {
+export function isOriginAllowed(
+  origin: string | undefined,
+  method: string,
+  allowedOrigins: readonly string[],
+): boolean {
   if (origin === undefined) return SAFE_METHODS.includes(method);
   return allowedOrigins.includes(origin);
 }
@@ -80,8 +84,8 @@ function createAppServer({ allowedOrigins, pc, webDir }: ServerOptions): Server 
 }
 export function startServer(port: number, options: ServerOptions): Promise<Server> {
   const server = createAppServer(options);
-  return new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(port, HOST, () => resolve(server));
+  return new Promise((onListening, onError) => {
+    server.once('error', onError);
+    server.listen(port, HOST, () => onListening(server));
   });
 }
