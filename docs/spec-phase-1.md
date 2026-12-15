@@ -133,7 +133,7 @@ Vitest tests: configuration validation, JSON parsing (good, bad and empty entrie
 The gateway is the only thing the web sees. It knows whether the PC answers, wakes it and forwards requests to it.
 
 1. **Web**: serves the Angular build.
-2. **`GET /api/pc/status`**: calls the PC's `/api/health` over Tailscale with a timeout of about 2 s. If it answers, `online`; if not, `offline`. For about 120 s after sending the Wake-on-LAN, and while the PC does not answer, it returns `waking`.
+2. **`GET /api/pc/status`**: calls the PC's `/api/health` over Tailscale with a timeout of about 2 s. If it answers, `online`; if not, `offline`. It also returns `waking` while the Wake-on-LAN is being sent and, after it is sent, for about 120 s while the PC does not answer. Once the PC answers, the window ends: if it goes down again, the status is `offline`.
 3. **`POST /api/pc/wake`**: requires a valid `Origin`. The MAC address comes from the local configuration and is validated with a regular expression. It runs `execFile('wakeonlan', [mac], { shell: false })`, which is what has already been tested. If it is already `waking`, it does not send it again. If `wakeonlan` fails or times out, the error is logged on the server, the state does not become `waking` and the answer is `502 { error: 'wake' }`.
 4. **`GET /api/office`**: forwarded to the PC. If the PC does not answer, `503 { error: 'pc-offline' }`.
 5. **Network**: it listens on `127.0.0.1` and is published with `tailscale serve`.

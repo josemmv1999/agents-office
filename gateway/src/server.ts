@@ -63,6 +63,7 @@ function createAppServer(options: ServerOptions): Server {
       wakingUntil = null;
       return 'online';
     }
+    if (wakeInFlight !== null) return 'waking';
     if (wakingUntil !== null && now() < wakingUntil) return 'waking';
     return 'offline';
   }
