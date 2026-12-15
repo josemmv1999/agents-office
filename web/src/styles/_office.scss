@@ -14,3 +14,4 @@ app-boss-office { flex-basis: 15.625rem; }
 .ao-night { box-shadow: 0 0 0 0.125rem var(--ao-outline); }
 .ao-paper--notice { width: 100%; max-width: 32.5rem; }
 .ao-paper__note { font-size: 1.125rem; color: var(--ao-stopped-ink); }
+.ao-live:empty { margin-block: -0.5rem; }

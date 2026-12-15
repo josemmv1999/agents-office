@@ -11,20 +11,36 @@ export const WAKE_TIMEOUT_MS = 10_000;
 type OfficeError = 'loading' | 'waking' | null;
 type FloorSource = { floors: Floor[]; selectedFloorId: string | null };
 interface OfficeState {
-  floors: Floor[]; agents: Agent[];
-  selectedFloorId: string | null; pcStatus: PcStatus;
-  updatedAt: number | null; isLoadingOffice: boolean;
-  isWaking: boolean; error: OfficeError;
+  floors: Floor[];
+  agents: Agent[];
+  selectedFloorId: string | null;
+  pcStatus: PcStatus;
+  updatedAt: number | null;
+  isLoadingOffice: boolean;
+  isWaking: boolean;
+  error: OfficeError;
 }
-function clearLoading(error: OfficeError): OfficeError { return error === 'loading' ? null : error; }
-function clearWaking(error: OfficeError): OfficeError { return error === 'waking' ? null : error; }
-function pollingError(error: OfficeError): OfficeError { return error === 'waking' ? 'waking' : 'loading'; }
-function keepLoading(error: OfficeError): OfficeError { return error === 'loading' ? 'loading' : null; }
+function clearLoading(error: OfficeError): OfficeError {
+  return error === 'loading' ? null : error;
+}
+function clearWaking(error: OfficeError): OfficeError {
+  return error === 'waking' ? null : error;
+}
+function pollingError(error: OfficeError): OfficeError {
+  return error === 'waking' ? 'waking' : 'loading';
+}
+function keepLoading(error: OfficeError): OfficeError {
+  return error === 'loading' ? 'loading' : null;
+}
 const initialState: OfficeState = {
-  floors: [], agents: [],
-  selectedFloorId: null, pcStatus: 'unknown',
-  updatedAt: null, isLoadingOffice: false,
-  isWaking: false, error: null,
+  floors: [],
+  agents: [],
+  selectedFloorId: null,
+  pcStatus: 'unknown',
+  updatedAt: null,
+  isLoadingOffice: false,
+  isWaking: false,
+  error: null,
 };
 
 export const OfficeStore = signalStore(
