@@ -1,6 +1,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import type { Department } from '@agent-office/shared';
+import { isRecord } from './guards.ts';
 
 export type DepartmentConfig = Department & { path: string };
 export interface FloorConfig { id: string; name: string; departments: DepartmentConfig[] }
@@ -12,9 +13,6 @@ export class ConfigError extends Error {
   }
 }
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 function parsePort(value: unknown, errors: string[]): number | null {
   if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 65535) return value;
   errors.push('port must be an integer between 1 and 65535');
@@ -76,7 +74,13 @@ function parseDepartment(value: unknown, label: string, ids: Set<string>, errors
   const path = parsePath(value.path, `${label}.path`, 'directory', errors);
   return id === null || name === null || path === null ? null : { id, name, path };
 }
-function parseFloor(value: unknown, label: string, floorIds: Set<string>, roomIds: Set<string>, errors: string[]): FloorConfig | null {
+function parseFloor(
+  value: unknown,
+  label: string,
+  floorIds: Set<string>,
+  roomIds: Set<string>,
+  errors: string[],
+): FloorConfig | null {
   if (!isRecord(value)) {
     errors.push(`${label} must be an object`);
     return null;
@@ -108,7 +112,14 @@ export function validateConfig(value: unknown): AppConfig {
     const parsed = parseFloor(floor, `floors[${index}]`, floorIds, roomIds, errors);
     if (parsed !== null) floors.push(parsed);
   });
-  if (port === null || allowedOrigins === null || claudePath === null || errors.length > 0) throw new ConfigError(errors);
+  if (
+    port === null ||
+    allowedOrigins === null ||
+    claudePath === null ||
+    errors.length > 0
+  ) {
+    throw new ConfigError(errors);
+  }
   return { port, allowedOrigins, claudePath, floors };
 }
 export function loadConfig(filePath: string): AppConfig {

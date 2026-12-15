@@ -1,6 +1,7 @@
 import { resolve, sep } from 'node:path';
 import type { Agent, AgentState, Floor } from '@agent-office/shared';
 import type { FloorConfig } from './config.ts';
+import { isRecord } from './guards.ts';
 
 export interface ParsedAgent {
   id: string;
@@ -9,9 +10,6 @@ export interface ParsedAgent {
   state: AgentState;
   waitingFor: string | null;
   startedAt: number;
-}
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 const AGENT_STATES: readonly string[] = ['working', 'blocked', 'done', 'failed', 'stopped'];
 function isAgentState(value: unknown): value is AgentState {
@@ -48,12 +46,14 @@ function isWithin(parent: string, child: string): boolean {
 }
 export function assignDepartment(cwd: string, floors: readonly FloorConfig[]): string | null {
   const normalizedCwd = normalizePath(cwd);
-  const best = floors.flatMap((floor) => floor.departments).reduce<{ id: string; length: number } | null>((current, department) => {
-    const path = normalizePath(department.path);
-    if (!isWithin(path, normalizedCwd)) return current;
-    if (current !== null && current.length >= path.length) return current;
-    return { id: department.id, length: path.length };
-  }, null);
+  const best = floors
+    .flatMap((floor) => floor.departments)
+    .reduce<{ id: string; length: number } | null>((current, department) => {
+      const path = normalizePath(department.path);
+      if (!isWithin(path, normalizedCwd)) return current;
+      if (current !== null && current.length >= path.length) return current;
+      return { id: department.id, length: path.length };
+    }, null);
   return best?.id ?? null;
 }
 export function toAgents(parsed: readonly ParsedAgent[], floors: readonly FloorConfig[]): Agent[] {
@@ -61,7 +61,16 @@ export function toAgents(parsed: readonly ParsedAgent[], floors: readonly FloorC
     const departmentId = assignDepartment(agent.cwd, floors);
     return departmentId === null
       ? []
-      : [{ id: agent.id, name: agent.name, departmentId, state: agent.state, waitingFor: agent.waitingFor, startedAt: agent.startedAt }];
+      : [
+          {
+            id: agent.id,
+            name: agent.name,
+            departmentId,
+            state: agent.state,
+            waitingFor: agent.waitingFor,
+            startedAt: agent.startedAt,
+          },
+        ];
   });
 }
 export function publicFloors(floors: readonly FloorConfig[]): Floor[] {

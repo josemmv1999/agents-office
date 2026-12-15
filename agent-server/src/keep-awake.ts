@@ -2,7 +2,13 @@ import { spawn } from 'node:child_process';
 import type { Agent } from '@agent-office/shared';
 
 const READY_TIMEOUT_MS = 10_000;
-const KEEP_AWAKE_SCRIPT = `$ErrorActionPreference = 'Stop'; Add-Type -Namespace AgentOffice -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'; if ([AgentOffice.Power]::SetThreadExecutionState([uint32]'0x80000001') -eq 0) { exit 1 }; [Console]::Out.WriteLine('ready'); [void][Console]::In.ReadToEnd()`;
+const KEEP_AWAKE_SCRIPT = [
+  `$ErrorActionPreference = 'Stop';`,
+  `Add-Type -Namespace AgentOffice -Name Power -MemberDefinition`,
+  `'[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);';`,
+  `if ([AgentOffice.Power]::SetThreadExecutionState([uint32]'0x80000001') -eq 0) { exit 1 };`,
+  `[Console]::Out.WriteLine('ready'); [void][Console]::In.ReadToEnd()`,
+].join(' ');
 const POWERSHELL_ARGS = ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', KEEP_AWAKE_SCRIPT];
 
 export interface KeepAwakeProcess {

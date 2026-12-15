@@ -13,7 +13,11 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
-export function isOriginAllowed(origin: string | undefined, method: string, allowedOrigins: readonly string[]): boolean {
+export function isOriginAllowed(
+  origin: string | undefined,
+  method: string,
+  allowedOrigins: readonly string[],
+): boolean {
   if (origin === undefined) return method === 'GET' || method === 'HEAD';
   return allowedOrigins.includes(origin);
 }

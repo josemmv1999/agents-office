@@ -5,7 +5,9 @@ import { startServer } from '../src/server.ts';
 
 const servers: Server[] = [];
 
-async function start(getOffice: () => Promise<OfficeSnapshot> = async () => ({ floors: [], agents: [], updatedAt: 1 })) {
+async function start(
+  getOffice: () => Promise<OfficeSnapshot> = async () => ({ floors: [], agents: [], updatedAt: 1 }),
+) {
   const server = await startServer(0, { allowedOrigins: ['https://office.example'], getOffice });
   servers.push(server);
   const address = server.address();
@@ -33,11 +35,17 @@ describe('agent-server', () => {
   it('returns ok on GET /api/health with no Origin or an allowed Origin', async () => {
     const { url } = await start();
     expect(await health(url)).toEqual({ status: 200, body: { ok: true } });
-    expect(await health(url, { headers: { origin: 'https://office.example' } })).toEqual({ status: 200, body: { ok: true } });
+    expect(await health(url, { headers: { origin: 'https://office.example' } })).toEqual({
+      status: 200,
+      body: { ok: true },
+    });
   });
   it('rejects a foreign Origin', async () => {
     const { url } = await start();
-    expect(await health(url, { headers: { origin: 'https://evil.example' } })).toEqual({ status: 403, body: { error: 'origin' } });
+    expect(await health(url, { headers: { origin: 'https://evil.example' } })).toEqual({
+      status: 403,
+      body: { error: 'origin' },
+    });
   });
   it('rejects a changing request without Origin', async () => {
     const { url } = await start();
@@ -45,7 +53,10 @@ describe('agent-server', () => {
   });
   it('does not reject a POST with an allowed Origin', async () => {
     const { url } = await start();
-    expect(await health(url, { method: 'POST', headers: { origin: 'https://office.example' } })).toEqual({ status: 404, body: { error: 'not-found' } });
+    expect(await health(url, { method: 'POST', headers: { origin: 'https://office.example' } })).toEqual({
+      status: 404,
+      body: { error: 'not-found' },
+    });
   });
   it('returns not-found for an unknown route', async () => {
     const { url } = await start();

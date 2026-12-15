@@ -10,7 +10,12 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function validConfig() {
   const departments = [{ id: 'web', name: 'Web', path: dir }];
-  return { port: 4310, allowedOrigins: ['https://office.example'], claudePath: join(dir, 'file.txt'), floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments }] };
+  return {
+    port: 4310,
+    allowedOrigins: ['https://office.example'],
+    claudePath: join(dir, 'file.txt'),
+    floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments }],
+  };
 }
 type Config = ReturnType<typeof validConfig>;
 const invalidTopLevel: [string, Record<string, unknown>, RegExp][] = [
@@ -26,7 +31,11 @@ const invalidTopLevel: [string, Record<string, unknown>, RegExp][] = [
   ['directory claudePath', { claudePath: dir }, /not a file/],
   ['departments not an array', { floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments: {} }] }, /departments/],
   ['floor not an object', { floors: [null] }, /must be an object/],
-  ['department not an object', { floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments: [null] }] }, /must be an object/],
+  [
+    'department not an object',
+    { floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments: [null] }] },
+    /must be an object/,
+  ],
 ];
 const invalidChanges: [string, (config: Config) => void, RegExp][] = [
   ['non-slug floor id', (c) => { c.floors[0]!.id = 'Opo Planner'; }, /slug/],
@@ -34,7 +43,17 @@ const invalidChanges: [string, (config: Config) => void, RegExp][] = [
   ['blank floor name', (c) => { c.floors[0]!.name = ''; }, /non-empty/],
   ['blank department name', (c) => { c.floors[0]!.departments[0]!.name = '   '; }, /non-empty/],
   ['duplicate floor id', (c) => { c.floors.push({ id: 'opoplanner', name: 'Other', departments: [] }); }, /duplicated/],
-  ['duplicate department id across floors', (c) => { c.floors.push({ id: 'other', name: 'Other', departments: [{ ...c.floors[0]!.departments[0]!, id: 'web' }] }); }, /duplicated/],
+  [
+    'duplicate department id across floors',
+    (c) => {
+      c.floors.push({
+        id: 'other',
+        name: 'Other',
+        departments: [{ ...c.floors[0]!.departments[0]!, id: 'web' }],
+      });
+    },
+    /duplicated/,
+  ],
   ['relative path', (c) => { c.floors[0]!.departments[0]!.path = 'relative/path'; }, /absolute path/],
   ['missing path', (c) => { c.floors[0]!.departments[0]!.path = join(dir, 'missing'); }, /does not exist/],
   ['file path', (c) => { c.floors[0]!.departments[0]!.path = join(dir, 'file.txt'); }, /not a directory/],
