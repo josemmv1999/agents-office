@@ -148,7 +148,7 @@ The web is a single screen, the office, with a store that polls the gateway peri
 
 - Initial state with plain values: `{ floors: [], agents: [], selectedFloorId: null, pcStatus: 'unknown', updatedAt: null, isLoadingOffice: false, isWaking: false, error: null }`, with `error: 'loading' | 'waking' | null`.
 - `pollOffice` (`rxMethod`): a `timer` that, with `exhaustMap`, requests `/api/pc/status` and, only if the PC is `online`, also `/api/office`. `exhaustMap` skips a tick while the previous poll is still in flight, so a slow answer is neither cancelled nor stacked. Both requests share a timeout of 20 s. A single `tapResponse` at the end of each poll, so a failure does not stop polling. It starts in `withHooks.onInit`; no `effect`.
-- `wakePc` (`rxMethod`): `POST /api/pc/wake` with a timeout of 10 s; with the response, `pcStatus` becomes `waking` and polling continues. If it fails (`502 { error: 'wake' }` or no answer), `error` becomes `'waking'` and `pcStatus` does not change.
+- `wakePc` (`rxMethod`): `POST /api/pc/wake` with a timeout of 10 s; with the response, `pcStatus` becomes `waking` and polling continues. If it fails (`502 { error: 'wake' }` or no answer), `error` becomes `'waking'` and `pcStatus` does not change. A later poll that finds the PC `online` clears `error: 'waking'`, so the notice does not stay once the PC is awake.
 - `computed`: selected floor, agents per room and count per state for the floor.
 - If the selected floor disappears from the configuration, it falls back to the first one (`linkedSignal`).
 
