@@ -3,7 +3,7 @@ import { createServer, request, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { OfficeSnapshot } from '@agent-office/shared';
-import { afterAll, afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig, validateConfig } from '../src/config.ts';
 import { createPcClient, type PcClientOptions } from '../src/pc.ts';
 import { startServer } from '../src/server.ts';
@@ -55,15 +55,31 @@ async function startFakePc(officeReply: FakeReply, healthStatus = 200): Promise<
   servers.push(pc);
   return pcUrl;
 }
-async function startGateway(pcUrl: string, options?: PcClientOptions) {
-  const pc = createPcClient(pcUrl, options);
-  const server = await startServer(0, { allowedOrigins: ['https://office.example'], pc, webDir });
+type GatewayOptions = PcClientOptions & {
+  mac?: string;
+  sendWake?: (mac: string) => Promise<void>;
+  now?: () => number;
+};
+async function startGateway(pcUrl: string, options: GatewayOptions = {}) {
+  const { mac = 'aa:bb:cc:dd:ee:ff', sendWake = async () => {}, now, ...pcOptions } = options;
+  const pc = createPcClient(pcUrl, pcOptions);
+  const server = await startServer(0, {
+    allowedOrigins: ['https://office.example'],
+    pc,
+    webDir,
+    mac,
+    sendWake,
+    now,
+  });
   servers.push(server);
   return { server, url: urlOf(server) };
 }
 async function call(url: string, path: string, init?: RequestInit) {
   const response = await fetch(`${url}${path}`, init);
   return { status: response.status, body: await response.json() };
+}
+function wake(url: string) {
+  return call(url, '/api/pc/wake', { method: 'POST', headers: { origin: 'https://office.example' } });
 }
 function rawStatus(url: string, path: string): Promise<number> {
   const { hostname, port } = new URL(url);
@@ -80,6 +96,7 @@ describe('validateConfig', () => {
     allowedOrigins: ['https://office.example'],
     pcUrl: 'http://100.64.0.2:4310',
     webDir,
+    mac: 'aa:bb:cc:dd:ee:ff',
   });
   it('accepts a valid config', () => {
     expect(validateConfig(valid())).toEqual(valid());
@@ -97,6 +114,9 @@ describe('validateConfig', () => {
     ['invalid pcUrl', { pcUrl: 'http://100.64.0.2:4310/path' }, /pcUrl must be an origin such as/],
     ['relative webDir', { webDir: 'web' }, /webDir/],
     ['missing webDir', { webDir: join(webDir, 'missing') }, /webDir/],
+    ['bad mac', { mac: 'not-a-mac' }, /mac/],
+    ['missing mac', { mac: undefined }, /mac/],
+    ['mixed mac separators', { mac: 'aa:bb-cc:dd-ee:ff' }, /mac/],
   ];
   it.each(invalid)('rejects %s', (_label, override, message) => {
     expect(() => validateConfig({ ...valid(), ...override })).toThrow(message);
@@ -207,14 +227,127 @@ describe('gateway', () => {
     const response = await call(url, '/api/pc/status', { headers: { origin: 'https://evil.example' } });
     expect(response).toEqual({ status: 403, body: { error: 'origin' } });
   });
-  it('rejects a POST without Origin', async () => {
+  it('rejects a foreign Origin on wake', async () => {
     const { url } = await startGateway(await closedUrl());
-    const response = await call(url, '/api/pc/status', { method: 'POST' });
+    const response = await call(url, '/api/pc/wake', {
+      method: 'POST',
+      headers: { origin: 'https://evil.example' },
+    });
+    expect(response).toEqual({ status: 403, body: { error: 'origin' } });
+  });
+  it('rejects a wake without Origin', async () => {
+    const { url } = await startGateway(await closedUrl());
+    const response = await call(url, '/api/pc/wake', { method: 'POST' });
     expect(response).toEqual({ status: 403, body: { error: 'origin' } });
   });
   it('allows an allowed Origin', async () => {
     const { url } = await startGateway(await closedUrl());
     const response = await call(url, '/api/pc/status', { headers: { origin: 'https://office.example' } });
     expect(response).toEqual({ status: 200, body: { status: 'offline' } });
+  });
+  it('sends a wake packet and returns waking', async () => {
+    let sentMac = '';
+    const { url } = await startGateway(await closedUrl(), {
+      sendWake: async (mac) => {
+        sentMac = mac;
+      },
+    });
+    expect(await wake(url)).toEqual({ status: 202, body: { status: 'waking' } });
+    expect(sentMac).toBe('aa:bb:cc:dd:ee:ff');
+  });
+  it('does not resend wake while waking', async () => {
+    let calls = 0;
+    const { url } = await startGateway(await closedUrl(), {
+      sendWake: async () => {
+        calls += 1;
+      },
+    });
+    expect(await wake(url)).toEqual({ status: 202, body: { status: 'waking' } });
+    expect(await wake(url)).toEqual({ status: 202, body: { status: 'waking' } });
+    expect(calls).toBe(1);
+  });
+  it('does not send two packets for simultaneous wake requests', async () => {
+    let calls = 0;
+    const { url } = await startGateway(await closedUrl(), {
+      sendWake: async () => {
+        calls += 1;
+        await new Promise<void>((resolve) => setTimeout(resolve, 50));
+      },
+    });
+    const results = await Promise.all([wake(url), wake(url)]);
+    expect(results).toEqual([
+      { status: 202, body: { status: 'waking' } },
+      { status: 202, body: { status: 'waking' } },
+    ]);
+    expect(calls).toBe(1);
+  });
+  it('returns waking while the wake window is active', async () => {
+    let now = 1000;
+    const { url } = await startGateway(await closedUrl(), { now: () => now });
+    await wake(url);
+    now += 119_999;
+    expect(await call(url, '/api/pc/status')).toEqual({ status: 200, body: { status: 'waking' } });
+  });
+  it('returns offline after the wake window ends', async () => {
+    let now = 1000;
+    const { url } = await startGateway(await closedUrl(), { now: () => now });
+    await wake(url);
+    now += 120_000;
+    expect(await call(url, '/api/pc/status')).toEqual({ status: 200, body: { status: 'offline' } });
+  });
+  it('reports online when the PC answers while waking', async () => {
+    const { url } = await startGateway(await startFakePc({ status: 200, body: '' }));
+    await wake(url);
+    expect(await call(url, '/api/pc/status')).toEqual({ status: 200, body: { status: 'online' } });
+  });
+  it('logs the error and returns 502 when sending the wake packet fails', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { url } = await startGateway(await closedUrl(), {
+        sendWake: async () => {
+          throw new Error('failed');
+        },
+      });
+      expect(await wake(url)).toEqual({ status: 502, body: { error: 'wake' } });
+      expect(log).toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
+  it('keeps pc status offline after a failed wake send', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { url } = await startGateway(await closedUrl(), {
+        sendWake: async () => {
+          throw new Error('failed');
+        },
+      });
+      await wake(url);
+      expect(await call(url, '/api/pc/status')).toEqual({ status: 200, body: { status: 'offline' } });
+    } finally {
+      log.mockRestore();
+    }
+  });
+  it('shares a failed wake send between simultaneous requests', async () => {
+    let calls = 0;
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { url } = await startGateway(await closedUrl(), {
+        sendWake: async () => {
+          calls += 1;
+          await new Promise<void>((resolve) => setTimeout(resolve, 50));
+          throw new Error('failed');
+        },
+      });
+      const results = await Promise.all([wake(url), wake(url)]);
+      expect(results).toEqual([
+        { status: 502, body: { error: 'wake' } },
+        { status: 502, body: { error: 'wake' } },
+      ]);
+      expect(calls).toBe(1);
+      expect(log).toHaveBeenCalledTimes(1);
+    } finally {
+      log.mockRestore();
+    }
   });
 });
