@@ -1,7 +1,13 @@
 import { readFileSync, statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { errorCode, isRecord } from './guards.ts';
-export interface GatewayConfig { port: number; allowedOrigins: string[]; pcUrl: string; webDir: string }
+export interface GatewayConfig {
+  port: number;
+  allowedOrigins: string[];
+  pcUrl: string;
+  webDir: string;
+  mac: string;
+}
 export class ConfigError extends Error {
   constructor(errors: string[]) {
     super(`Invalid config:\n- ${errors.join('\n- ')}`);
@@ -10,6 +16,7 @@ export class ConfigError extends Error {
 }
 const ORIGIN_PROTOCOLS: readonly string[] = ['http:', 'https:'];
 const ORIGIN_HINT = 'must be an origin such as http://100.64.0.2:4310 (no path, no trailing slash)';
+const MAC_PATTERN = /^[0-9a-f]{2}([:-])[0-9a-f]{2}(\1[0-9a-f]{2}){4}$/i;
 function parsePort(value: unknown, errors: string[]): number | null {
   if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 65535) return value;
   errors.push('port must be an integer between 1 and 65535');
@@ -51,6 +58,11 @@ function parseWebDir(value: unknown, errors: string[]): string | null {
   errors.push('webDir does not exist or is not a directory');
   return null;
 }
+function parseMac(value: unknown, errors: string[]): string | null {
+  if (typeof value === 'string' && MAC_PATTERN.test(value)) return value;
+  errors.push('mac must be a MAC address such as aa:bb:cc:dd:ee:ff');
+  return null;
+}
 export function validateConfig(value: unknown): GatewayConfig {
   if (!isRecord(value)) throw new ConfigError(['config must be an object']);
   const errors: string[] = [];
@@ -58,16 +70,18 @@ export function validateConfig(value: unknown): GatewayConfig {
   const allowedOrigins = parseOrigins(value.allowedOrigins, errors);
   const pcUrl = parsePcUrl(value.pcUrl, errors);
   const webDir = parseWebDir(value.webDir, errors);
+  const mac = parseMac(value.mac, errors);
   if (
     port === null ||
     allowedOrigins === null ||
     pcUrl === null ||
     webDir === null ||
+    mac === null ||
     errors.length > 0
   ) {
     throw new ConfigError(errors);
   }
-  return { port, allowedOrigins, pcUrl, webDir };
+  return { port, allowedOrigins, pcUrl, webDir, mac };
 }
 function readText(filePath: string): string {
   try {
