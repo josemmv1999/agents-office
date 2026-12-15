@@ -15,6 +15,19 @@ const agent: Agent = {
   state: 'working', waitingFor: null, startedAt: 10,
 };
 const snapshot: OfficeSnapshot = { floors: [floor], agents: [agent], updatedAt: 20 };
+const secondFloor: Floor = { id: 'floor-2', name: 'Floor 2', departments: [] };
+const twoFloors: OfficeSnapshot = { floors: [floor, secondFloor], agents: [agent], updatedAt: 20 };
+const groupedFloor: Floor = {
+  id: 'floor', name: 'Floor', departments: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }],
+};
+const otherFloor: Floor = { id: 'other', name: 'Other', departments: [{ id: 'c', name: 'C' }] };
+const groupedAgents: Agent[] = [
+  { ...agent, id: 'a1', name: 'a1', departmentId: 'a', state: 'working' },
+  { ...agent, id: 'a2', name: 'a2', departmentId: 'a', state: 'blocked' },
+  { ...agent, id: 'b1', name: 'b1', departmentId: 'b', state: 'done' },
+  { ...agent, id: 'c1', name: 'c1', departmentId: 'c', state: 'failed' },
+];
+const groupedSnapshot: OfficeSnapshot = { floors: [groupedFloor, otherFloor], agents: groupedAgents, updatedAt: 20 };
 describe('OfficeStore', () => {
   let store: InstanceType<typeof OfficeStore>;
   let http: HttpTestingController;
@@ -32,10 +45,10 @@ describe('OfficeStore', () => {
     vi.useRealTimers();
     http.verify();
   });
-  function flushOnlinePoll(): void {
+  function flushOnlinePoll(data: OfficeSnapshot = snapshot): void {
     vi.advanceTimersByTime(0);
     http.expectOne('/api/pc/status').flush({ status: 'online' });
-    http.expectOne('/api/office').flush(snapshot);
+    http.expectOne('/api/office').flush(data);
   }
   it('starts with the initial state', () => {
     expect(store.floors()).toEqual([]);
@@ -104,20 +117,42 @@ describe('OfficeStore', () => {
     expect(store.error()).toBe('loading');
     expect(store.isLoadingOffice()).toBe(false);
   });
+  it('selects a floor', () => {
+    flushOnlinePoll(twoFloors);
+    store.selectFloor(secondFloor.id);
+    expect(store.selectedFloor()).toEqual(secondFloor);
+  });
+  it('falls back to the first floor when the selected one disappears', () => {
+    flushOnlinePoll(twoFloors);
+    store.selectFloor(secondFloor.id);
+    vi.advanceTimersByTime(POLL_INTERVAL_MS);
+    http.expectOne('/api/pc/status').flush({ status: 'online' });
+    http.expectOne('/api/office').flush(snapshot);
+    expect(store.selectedFloor()).toEqual(floor);
+  });
   it('computes the selected floor', () => {
     flushOnlinePoll();
     expect(store.selectedFloor()).toEqual(floor);
   });
   it('groups agents by room', () => {
-    flushOnlinePoll();
-    expect(store.agentsByRoom()).toEqual({ room: [agent] });
+    flushOnlinePoll(groupedSnapshot);
+    expect(store.agentsByRoom()).toEqual({
+      a: groupedAgents.slice(0, 2), b: [groupedAgents[2]], c: [groupedAgents[3]],
+    });
+  });
+  it('groups floor rooms with consecutive start indexes', () => {
+    flushOnlinePoll(groupedSnapshot);
+    expect(store.floorRooms()).toEqual([
+      { department: groupedFloor.departments[0], agents: groupedAgents.slice(0, 2), startIndex: 0 },
+      { department: groupedFloor.departments[1], agents: [groupedAgents[2]], startIndex: 2 },
+    ]);
   });
   it('counts agents by state for the selected floor', () => {
-    flushOnlinePoll();
+    flushOnlinePoll(groupedSnapshot);
     expect(store.floorStateCounts()).toEqual({
       working: 1,
-      blocked: 0,
-      done: 0,
+      blocked: 1,
+      done: 1,
       failed: 0,
       stopped: 0,
     });
