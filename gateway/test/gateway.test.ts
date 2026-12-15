@@ -300,7 +300,7 @@ describe('gateway', () => {
     await wake(url);
     expect(await call(url, '/api/pc/status')).toEqual({ status: 200, body: { status: 'online' } });
   });
-  it('logs and returns offline when sending the wake packet fails', async () => {
+  it('logs the error and returns 502 when sending the wake packet fails', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       const { url } = await startGateway(await closedUrl(), {
@@ -308,8 +308,44 @@ describe('gateway', () => {
           throw new Error('failed');
         },
       });
-      expect(await wake(url)).toEqual({ status: 202, body: { status: 'offline' } });
+      expect(await wake(url)).toEqual({ status: 502, body: { error: 'wake' } });
       expect(log).toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
+  it('keeps pc status offline after a failed wake send', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { url } = await startGateway(await closedUrl(), {
+        sendWake: async () => {
+          throw new Error('failed');
+        },
+      });
+      await wake(url);
+      expect(await call(url, '/api/pc/status')).toEqual({ status: 200, body: { status: 'offline' } });
+    } finally {
+      log.mockRestore();
+    }
+  });
+  it('shares a failed wake send between simultaneous requests', async () => {
+    let calls = 0;
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { url } = await startGateway(await closedUrl(), {
+        sendWake: async () => {
+          calls += 1;
+          await new Promise<void>((resolve) => setTimeout(resolve, 50));
+          throw new Error('failed');
+        },
+      });
+      const results = await Promise.all([wake(url), wake(url)]);
+      expect(results).toEqual([
+        { status: 502, body: { error: 'wake' } },
+        { status: 502, body: { error: 'wake' } },
+      ]);
+      expect(calls).toBe(1);
+      expect(log).toHaveBeenCalledTimes(1);
     } finally {
       log.mockRestore();
     }

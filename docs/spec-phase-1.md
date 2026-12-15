@@ -75,7 +75,7 @@ export interface Agent {
 
 export interface OfficeSnapshot { floors: Floor[]; agents: Agent[]; updatedAt: number }
 export interface PcStatusResponse { status: PcStatus }
-export interface ApiError { error: 'cli' | 'pc-offline' | 'origin' | 'not-found' }
+export interface ApiError { error: 'cli' | 'pc-offline' | 'origin' | 'not-found' | 'wake' }
 ```
 
 ### Endpoints
@@ -85,7 +85,7 @@ export interface ApiError { error: 'cli' | 'pc-offline' | 'origin' | 'not-found'
 | agent-server | `GET /api/health` | `{ ok: true }` | — |
 | agent-server | `GET /api/office` | `OfficeSnapshot` | `502 { error: 'cli' }` |
 | gateway | `GET /api/pc/status` | `PcStatusResponse` | — |
-| gateway | `POST /api/pc/wake` | `202 PcStatusResponse` | `403 { error: 'origin' }` |
+| gateway | `POST /api/pc/wake` | `202 PcStatusResponse` | `403 { error: 'origin' }`, `502 { error: 'wake' }` |
 | gateway | `GET /api/office` | forwards agent-server's | `503 { error: 'pc-offline' }` |
 
 ### What the CLI returns
@@ -134,11 +134,11 @@ The gateway is the only thing the web sees. It knows whether the PC answers, wak
 
 1. **Web**: serves the Angular build.
 2. **`GET /api/pc/status`**: calls the PC's `/api/health` over Tailscale with a timeout of about 2 s. If it answers, `online`; if not, `offline`. For about 120 s after sending the Wake-on-LAN, and while the PC does not answer, it returns `waking`.
-3. **`POST /api/pc/wake`**: requires a valid `Origin`. The MAC address comes from the local configuration and is validated with a regular expression. It runs `execFile('wakeonlan', [mac], { shell: false })`, which is what has already been tested. If it is already `waking`, it does not send it again.
+3. **`POST /api/pc/wake`**: requires a valid `Origin`. The MAC address comes from the local configuration and is validated with a regular expression. It runs `execFile('wakeonlan', [mac], { shell: false })`, which is what has already been tested. If it is already `waking`, it does not send it again. If `wakeonlan` fails or times out, the error is logged on the server, the state does not become `waking` and the answer is `502 { error: 'wake' }`.
 4. **`GET /api/office`**: forwarded to the PC. If the PC does not answer, `503 { error: 'pc-offline' }`.
 5. **Network**: it listens on `127.0.0.1` and is published with `tailscale serve`.
 
-Vitest tests: `online`, `offline` and `waking` states (with a faked clock), wake rejected without `Origin` or with a foreign one, invalid MAC, no resend during `waking`, and the forward's 503.
+Vitest tests: `online`, `offline` and `waking` states (with a faked clock), wake rejected without `Origin` or with a foreign one, invalid MAC, no resend during `waking`, the `502 wake` when sending fails, and the forward's 503.
 
 ## web (Angular 22)
 
@@ -148,7 +148,7 @@ The web is a single screen, the office, with a store that polls the gateway peri
 
 - Initial state with plain values: `{ floors: [], agents: [], selectedFloorId: null, pcStatus: 'unknown', updatedAt: null, isLoadingOffice: false, isWaking: false, error: null }`, with `error: 'loading' | 'waking' | null`.
 - `pollOffice` (`rxMethod`): a `timer` that, with `switchMap`, requests `/api/pc/status` and, only if the PC is `online`, also `/api/office`. A single `tapResponse` at the end. It starts in `withHooks.onInit`; no `effect`.
-- `wakePc` (`rxMethod`): `POST /api/pc/wake`; with the response, `pcStatus` becomes `waking` and polling continues.
+- `wakePc` (`rxMethod`): `POST /api/pc/wake`; with the response, `pcStatus` becomes `waking` and polling continues. If it fails (`502 { error: 'wake' }` or no answer), `error` becomes `'waking'` and `pcStatus` does not change.
 - `computed`: selected floor, agents per room and count per state for the floor.
 - If the selected floor disappears from the configuration, it falls back to the first one (`linkedSignal`).
 

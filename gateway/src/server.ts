@@ -66,7 +66,7 @@ function createAppServer(options: ServerOptions): Server {
     if (wakingUntil !== null && now() < wakingUntil) return 'waking';
     return 'offline';
   }
-  async function wakePc(): Promise<PcStatus> {
+  async function wakePc(): Promise<PcStatus | null> {
     if (wakingUntil !== null && now() < wakingUntil) return 'waking';
     const pending =
       wakeInFlight ??
@@ -83,7 +83,7 @@ function createAppServer(options: ServerOptions): Server {
           wakeInFlight = null;
         });
     wakeInFlight = pending;
-    return (await pending) ? 'waking' : 'offline';
+    return (await pending) ? 'waking' : null;
   }
   return createServer(async (req, res) => {
     const method = req.method ?? '';
@@ -98,7 +98,12 @@ function createAppServer(options: ServerOptions): Server {
       return;
     }
     if (method === 'POST' && pathname === '/api/pc/wake') {
-      const body: PcStatusResponse = { status: await wakePc() };
+      const status = await wakePc();
+      if (status === null) {
+        sendError(res, 502, 'wake');
+        return;
+      }
+      const body: PcStatusResponse = { status };
       sendJson(res, 202, body);
       return;
     }
