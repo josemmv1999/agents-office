@@ -21,7 +21,13 @@ try {
 } catch (error) {
   if (error instanceof ConfigError) console.error(error.message);
   else {
-    const code = typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string' ? error.code : null;
+    const code =
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      typeof error.code === 'string'
+        ? error.code
+        : null;
     console.error(code ? `Cannot start agent-server: ${code}` : 'Cannot start agent-server');
   }
   process.exit(1);
