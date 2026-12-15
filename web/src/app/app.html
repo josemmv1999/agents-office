@@ -1,3 +1,46 @@
 <main class="ao-scene p-3">
-  <h1 class="ao-heading m-0 fs-4">{{ 'app.title' | translate }}</h1>
+    <div class="ao-office d-flex flex-column gap-3">
+        <header class="d-flex flex-wrap align-items-center gap-3">
+            <h1 class="ao-heading m-0 fs-4 flex-grow-1">{{ 'app.title' | translate }}</h1>
+            <nav
+                class="d-flex flex-wrap align-items-center gap-2"
+                [attr.aria-label]="'office.floors' | translate"
+            >
+                <span class="ao-label">{{ 'office.floor' | translate }}</span>
+                @for (floor of floors(); track floor.id) {
+                    <button
+                        type="button"
+                        class="btn"
+                        [class.is-lit]="selectedFloor()?.id === floor.id"
+                        [attr.aria-pressed]="selectedFloor()?.id === floor.id"
+                        (click)="selectFloor(floor.id)"
+                    >
+                        {{ floor.name }}
+                    </button>
+                }
+            </nav>
+        </header>
+        @if (selectedFloor(); as floor) {
+            <section class="ao-whiteboard d-flex flex-wrap align-items-center gap-3 px-3 py-2">
+                <h2 class="m-0 fs-4 fw-normal">
+                    {{ 'office.today' | translate: { floor: floor.name } }}
+                </h2>
+                <div class="d-flex flex-wrap gap-3">
+                    @for (state of states; track state) {
+                        @if (stateCounts()[state] > 0) {
+                            <span [class]="'fs-5 ao-state-ink--' + state">
+                                {{ stateCounts()[state] }} {{ ('state.' + state) | translate }}
+                            </span>
+                        }
+                    }
+                </div>
+            </section>
+            <div class="ao-floor d-flex flex-wrap">
+                <app-boss-office />
+                @for (room of rooms(); track room.department.id) {
+                    <app-room [department]="room.department" [agents]="room.agents" [startIndex]="room.startIndex" />
+                }
+            </div>
+        }
+    </div>
 </main>

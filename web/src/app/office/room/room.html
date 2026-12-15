@@ -1,0 +1,11 @@
+<div class="ao-zone flex-grow-1 d-flex flex-column">
+    <div class="ao-zone__header d-flex flex-column align-items-center">
+        <div class="ao-sign__wires"></div>
+        <span class="ao-sign">{{ department().name }}</span>
+    </div>
+    <div class="ao-zone__floor">
+        @for (agent of agents(); track agent.id; let slot = $index) {
+            <app-desk [agent]="agent" [index]="startIndex() + slot" />
+        }
+    </div>
+</div>

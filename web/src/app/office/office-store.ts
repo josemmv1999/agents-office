@@ -51,7 +51,17 @@ export const OfficeStore = signalStore(
           { working: 0, blocked: 0, done: 0, failed: 0, stopped: 0 },
         );
     });
-    return { selectedFloor, agentsByRoom, floorStateCounts };
+    const floorRooms = computed(() => {
+      const byRoom = agentsByRoom();
+      let index = 0;
+      return (selectedFloor()?.departments ?? []).map((department) => {
+        const agents = byRoom[department.id] ?? [];
+        const startIndex = index;
+        index += agents.length;
+        return { department, agents, startIndex };
+      });
+    });
+    return { selectedFloor, agentsByRoom, floorStateCounts, floorRooms };
   }),
   withMethods((store, http = inject(HttpClient)) => ({
     pollOffice: rxMethod<void>(
@@ -88,6 +98,9 @@ export const OfficeStore = signalStore(
         ),
       ),
     ),
+    selectFloor(floorId: string): void {
+      patchState(store, { selectedFloorId: floorId });
+    },
     wakePc: rxMethod<void>(
       pipe(
         tap(() => patchState(store, { isWaking: true, error: keepLoading(store.error()) })),
