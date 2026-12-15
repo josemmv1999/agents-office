@@ -255,8 +255,12 @@ Three things were left to check before programming phase 1; the rest belongs to 
 The office should show all the work on the floor, not only `claude --bg` sessions. Phase 1b starts after PR 8 and does not change the phase 1 breakdown.
 
 - **What it adds**: the DeepSeek agents working through OpenCode, and the automatic review of each PR (round N of 3; build and tests, reviewing or fixing; Approved or stopped).
-- **Before designing it**, two checks against the documentation and real output:
-  1. How OpenCode exposes its sessions and their state.
-  2. Whether `claude agents --json --all` lists the `claude -p` sessions the reviewer runs in.
-- **Proposal for the review**, to confirm after the checks: the review plugin (`.opencode/plugins/`) writes its current state to a file in `.opencode/review/`. agent-server reads it in each department folder and adds it to `OfficeSnapshot` as a new field, so the contract change is additive and the phase 1 web can ignore it.
+- **Before designing it**, two checks against the documentation and real output (done on 15/12/2026):
+  1. How OpenCode exposes its sessions and their state. OpenCode 2.5.1 has an HTTP API on its server (`opencode serve`), marked experimental and protected with a password:
+     - `GET /api/session` lists the sessions (it filters by `directory`); `GET /api/session/active` gives the ones running now; `GET /api/session/{id}/permission` gives the permission requests waiting for the person.
+     - `active` only knows the sessions of that server process. Zed starts its own server (`opencode serve --stdio`), which cannot be reached over HTTP, so its sessions are not visible from outside.
+     - Without a server, the only source is OpenCode's SQLite database (`opencode debug paths db`), whose schema is not documented.
+  2. Whether `claude agents --json --all` lists the `claude -p` sessions the reviewer runs in. Yes, only while it runs: it appears with `kind: "interactive"`, its `pid`, its `cwd` and `status: "busy"`, without `state`. When it finishes it disappears. agent-server leaves interactive sessions out, so today the review is not seen.
+- **Proposal for the DeepSeek agents**, to confirm: OpenCode always runs through one shared local server on the PC (as the automatic tasks already do), and agent-server asks that server for the sessions of each department folder, with the same `127.0.0.1` and password rules as the rest. A session started from Zed with its own server is not seen. Reading the database is left out because its schema is not documented.
+- **Proposal for the review**, confirmed by check 2 (the reviewer's `claude -p` session says nothing about rounds): the review plugin (`.opencode/plugins/`) writes its current state to a file in `.opencode/review/`. agent-server reads it in each department folder and adds it to `OfficeSnapshot` as a new field, so the contract change is additive and the phase 1 web can ignore it.
 - Nothing from phase 1b is built before phase 1 is finished.
