@@ -244,7 +244,19 @@ Three things were left to check before programming phase 1; the rest belongs to 
 
 | Phase | What it adds | Open |
 | --- | --- | --- |
-| 2 · Send | Task request in the room; the boss says "simple" or "complex"; the person confirms Opus or DeepSeek; `claude --bg` in the folder | Boss model; whether each room allows DeepSeek (proposal: no by default); when OpenCode comes in; worktrees (`worktree.bgIsolation`) |
+| 1b · See everything | DeepSeek agents (OpenCode) and the automatic review in the office; see "Phase 1b" below | How OpenCode exposes its sessions; whether `claude agents --json --all` lists `claude -p` sessions |
+| 2 · Send | Task request in the room; the boss says "simple" or "complex"; the person confirms Opus or DeepSeek; `claude --bg` in the folder | Boss model; whether each room allows DeepSeek (proposal: no by default); worktrees (`worktree.bgIsolation`) |
 | 3 · Create | "New project" creates the folder, the git repository and its room, inside a base folder | — |
 | 4 · Talk | Read what an agent answers and reply to it | The documentation does not explain how to send a message without a terminal; format of `claude logs` |
 | 5 · Notify | Each agent's report when it finishes, project board, daily email and immediate notice | Report format; the `server` agent does not mention OpenCode or email yet |
+
+### Phase 1b
+
+The office should show all the work on the floor, not only `claude --bg` sessions. Phase 1b starts after PR 8 and does not change the phase 1 breakdown.
+
+- **What it adds**: the DeepSeek agents working through OpenCode, and the automatic review of each PR (round N of 3; build and tests, reviewing or fixing; Approved or stopped).
+- **Before designing it**, two checks against the documentation and real output:
+  1. How OpenCode exposes its sessions and their state.
+  2. Whether `claude agents --json --all` lists the `claude -p` sessions the reviewer runs in.
+- **Proposal for the review**, to confirm after the checks: the review plugin (`.opencode/plugins/`) writes its current state to a file in `.opencode/review/`. agent-server reads it in each department folder and adds it to `OfficeSnapshot` as a new field, so the contract change is additive and the phase 1 web can ignore it.
+- Nothing from phase 1b is built before phase 1 is finished.

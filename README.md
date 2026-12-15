@@ -6,7 +6,7 @@ It opens from the phone or the computer, also from outside home, through Tailsca
 
 ## Status
 
-Being defined. There is no code yet: phase 1 ("See") is specified and designed, and it is implemented in 8 PRs.
+In progress: phase 1 ("See") is specified and designed, and it is implemented in 8 PRs. PRs 1 to 4 (agent-server and the first part of the gateway) are merged.
 
 ## How it is set up
 
@@ -33,6 +33,7 @@ Phone/laptop ──Tailscale──▶ Raspberry · gateway ──Tailscale──
 ## Phases
 
 1. **See:** rooms and agents with their state; know whether the PC is asleep and wake it.
+   - **1b. See everything:** also the DeepSeek agents and the automatic review of each PR.
 2. **Send:** launch an agent in a room; the floor boss suggests the model.
 3. **Create:** new project with its folder, repository and room.
 4. **Talk:** read what an agent answers and reply to it.
