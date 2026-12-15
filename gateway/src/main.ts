@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { ConfigError, loadConfig } from './config.ts';
+import { errorCode } from './guards.ts';
 import { createPcClient } from './pc.ts';
 import { HOST, startServer } from './server.ts';
 const defaultConfig = fileURLToPath(new URL('../config.local.json', import.meta.url));
@@ -11,7 +12,7 @@ try {
 } catch (error) {
   if (error instanceof ConfigError) console.error(error.message);
   else {
-    const code = typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string' ? error.code : null;
+    const code = errorCode(error);
     console.error(code ? `Cannot start gateway: ${code}` : 'Cannot start gateway');
   }
   process.exit(1);
