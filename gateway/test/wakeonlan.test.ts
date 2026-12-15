@@ -18,17 +18,12 @@ afterEach(() => {
 
 describe('sendWakePacket', () => {
   it('runs wakeonlan with the MAC, no shell and a timeout', async () => {
-    let calledFile = '';
-    let calledArgs: unknown;
-    let calledOptions: unknown;
-    execFileMock.mockImplementation((file, args, options, callback) => {
-      calledFile = file;
-      calledArgs = args;
-      calledOptions = options;
+    execFileMock.mockImplementation((_file, _args, _options, callback) => {
       callback?.(null, '', '');
       return new ChildProcess();
     });
     await sendWakePacket(MAC);
+    const [calledFile, calledArgs, calledOptions] = execFileMock.mock.calls[0];
     expect(calledFile).toBe('wakeonlan');
     expect(calledArgs).toEqual([MAC]);
     expect(calledOptions).toMatchObject({ shell: false, timeout: WAKE_TIMEOUT_MS });

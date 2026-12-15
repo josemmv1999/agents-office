@@ -281,6 +281,47 @@ describe('gateway', () => {
     ]);
     expect(calls).toBe(1);
   });
+  it('returns waking while the wake packet is being sent', async () => {
+    let releaseWake = () => {};
+    let onWakeStarted = () => {};
+    const wakeStarted = new Promise<void>((resolve) => {
+      onWakeStarted = resolve;
+    });
+    const { url } = await startGateway(await closedUrl(), {
+      sendWake: () => {
+        onWakeStarted();
+        return new Promise<void>((resolve) => {
+          releaseWake = resolve;
+        });
+      },
+    });
+    const wakeCall = wake(url);
+    await wakeStarted;
+    expect(await call(url, '/api/pc/status')).toEqual({ status: 200, body: { status: 'waking' } });
+    releaseWake();
+    expect(await wakeCall).toEqual({ status: 202, body: { status: 'waking' } });
+  });
+  it('returns offline when the PC stops answering after being online', async () => {
+    let now = 1000;
+    let isAnswering = true;
+    const pc = createServer((_req, res) => {
+      if (!isAnswering) return;
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end('{"ok":true}');
+    });
+    const pcUrl = await listen(pc);
+    servers.push(pc);
+    const { url } = await startGateway(pcUrl, {
+      now: () => now,
+      statusTimeoutMs: 50,
+      officeTimeoutMs: 100,
+    });
+    await wake(url);
+    expect(await call(url, '/api/pc/status')).toEqual({ status: 200, body: { status: 'online' } });
+    isAnswering = false;
+    now += 60_000;
+    expect(await call(url, '/api/pc/status')).toEqual({ status: 200, body: { status: 'offline' } });
+  });
   it('returns waking while the wake window is active', async () => {
     let now = 1000;
     const { url } = await startGateway(await closedUrl(), { now: () => now });
