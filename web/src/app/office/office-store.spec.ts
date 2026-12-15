@@ -195,11 +195,71 @@ describe('OfficeStore', () => {
     expect(store.pcStatus()).toBe('offline');
     http.expectOne('/api/pc/status').flush({ status: 'offline' });
   });
-  it('keeps a waking error after a successful poll', () => {
+  it('clears a waking error when a poll finds the PC online', () => {
     store.wakePc();
     http.expectOne('/api/pc/wake').flush({ error: 'wake' }, { status: 502, statusText: 'Bad Gateway' });
     expect(store.error()).toBe('waking');
     flushOnlinePoll();
+    expect(store.error()).toBeNull();
+  });
+  it('reports a loading error after clearing a waking error on an online poll', () => {
+    store.wakePc();
+    http.expectOne('/api/pc/wake').flush({ error: 'wake' }, { status: 502, statusText: 'Bad Gateway' });
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/pc/status').flush({ status: 'online' });
+    expect(store.error()).toBeNull();
+    http.expectOne('/api/office').flush('error', { status: 503, statusText: 'Service Unavailable' });
+    expect(store.error()).toBe('loading');
+  });
+  it('keeps a waking error when the PC is still offline', () => {
+    store.wakePc();
+    http.expectOne('/api/pc/wake').flush({ error: 'wake' }, { status: 502, statusText: 'Bad Gateway' });
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/pc/status').flush({ status: 'offline' });
     expect(store.error()).toBe('waking');
+  });
+  it('has the wake button normal when the PC is offline', () => {
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/pc/status').flush({ status: 'offline' });
+    expect(store.pcStatus()).toBe('offline');
+    expect(store.wakeButtonState()).toBe('normal');
+  });
+  it('has the wake button loading while a wake is in progress', () => {
+    store.wakePc();
+    expect(store.isWaking()).toBe(true);
+    expect(store.wakeButtonState()).toBe('loading');
+    http.expectOne('/api/pc/wake').flush({ status: 'waking' });
+  });
+  it('has the wake button disabled while the PC is waking', () => {
+    store.wakePc();
+    http.expectOne('/api/pc/wake').flush({ status: 'waking' });
+    expect(store.pcStatus()).toBe('waking');
+    expect(store.isWaking()).toBe(false);
+    expect(store.wakeButtonState()).toBe('disabled');
+  });
+  it('uses the wake label when the PC is offline', () => {
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/pc/status').flush({ status: 'offline' });
+    expect(store.wakeLabel()).toBe('office.dark.wake');
+  });
+  it('uses the waking label while the PC is waking', () => {
+    store.wakePc();
+    http.expectOne('/api/pc/wake').flush({ status: 'waking' });
+    expect(store.wakeLabel()).toBe('office.dark.wakingButton');
+  });
+  it('sets the sleeping notice when the PC is offline', () => {
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/pc/status').flush({ status: 'offline' });
+    expect(store.wakeNotice()).toBe('sleeping');
+  });
+  it('sets the waking notice while the PC is waking', () => {
+    store.wakePc();
+    http.expectOne('/api/pc/wake').flush({ status: 'waking' });
+    expect(store.wakeNotice()).toBe('waking');
+  });
+  it('sets the error notice when wake fails', () => {
+    store.wakePc();
+    http.expectOne('/api/pc/wake').flush({ error: 'wake' }, { status: 502, statusText: 'Bad Gateway' });
+    expect(store.wakeNotice()).toBe('error');
   });
 });

@@ -17,6 +17,7 @@ interface OfficeState {
   isWaking: boolean; error: OfficeError;
 }
 function clearLoading(error: OfficeError): OfficeError { return error === 'loading' ? null : error; }
+function clearWaking(error: OfficeError): OfficeError { return error === 'waking' ? null : error; }
 function pollingError(error: OfficeError): OfficeError { return error === 'waking' ? 'waking' : 'loading'; }
 function keepLoading(error: OfficeError): OfficeError { return error === 'loading' ? 'loading' : null; }
 const initialState: OfficeState = {
@@ -61,7 +62,25 @@ export const OfficeStore = signalStore(
         return { department, agents, startIndex };
       });
     });
-    return { selectedFloor, agentsByRoom, floorStateCounts, floorRooms };
+    const wakeButtonState = computed<'normal' | 'loading' | 'disabled'>(() => {
+      if (store.isWaking()) {
+        return 'loading';
+      }
+      return store.pcStatus() === 'waking' ? 'disabled' : 'normal';
+    });
+    const wakeLabel = computed(() =>
+      store.pcStatus() === 'waking' ? 'office.dark.wakingButton' : 'office.dark.wake',
+    );
+    const wakeNotice = computed<'sleeping' | 'waking' | 'error'>(() => {
+      if (store.error() === 'waking') {
+        return 'error';
+      }
+      return store.pcStatus() === 'waking' ? 'waking' : 'sleeping';
+    });
+    return {
+      selectedFloor, agentsByRoom, floorStateCounts, floorRooms,
+      wakeButtonState, wakeLabel, wakeNotice,
+    };
   }),
   withMethods((store, http = inject(HttpClient)) => ({
     pollOffice: rxMethod<void>(
@@ -71,7 +90,11 @@ export const OfficeStore = signalStore(
             exhaustMap(() =>
               http.get<PcStatusResponse>('/api/pc/status').pipe(
                 tap(({ status }) =>
-                  patchState(store, { pcStatus: status, isLoadingOffice: status === 'online' }),
+                  patchState(store, {
+                    pcStatus: status,
+                    isLoadingOffice: status === 'online',
+                    error: status === 'online' ? clearWaking(store.error()) : store.error(),
+                  }),
                 ),
                 switchMap(({ status }) =>
                   status === 'online' ? http.get<OfficeSnapshot>('/api/office') : of(null),
