@@ -1,0 +1,59 @@
+// Paleta de agent-office. Única fuente de colores: los componentes usan estas variables, nunca hex sueltos.
+
+:root {
+    // Bootstrap
+    --bs-primary: #2b5797;
+    --bs-primary-rgb: 43, 87, 151;
+    --bs-body-font-family: "VT323", monospace;
+    --bs-body-font-size: 1.25rem;
+    --bs-body-color: #2a2a28;
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+
+    // Escena
+    --ao-outside: #3b352c;
+    --ao-outside-night: #1e1b16;
+    --ao-wall: #efe9da;
+    --ao-wall-base: #cfc6b0;
+    --ao-carpet: #6b5f4c;
+    --ao-pillar: #f4f0e6;
+    --ao-desk-top: #edd3a0;
+    --ao-desk-edge: #b8925a;
+    --ao-desk-panel: #8a8d93;
+    --ao-ink: #2a2a28;
+    --ao-outline: #1b1b1a;
+    --ao-paper: #fffef7;
+    --ao-whiteboard: #fbfbf7;
+    --ao-whiteboard-frame: #b9b6aa;
+    --ao-sign-room: #2b5797;
+    --ao-sign-boss: #8c6a47;
+    --ao-cork: #b88a4e;
+
+    // Estados: cuadradito, monitor y texto sobre fondo claro
+    --ao-working: #3a6fd8;
+    --ao-working-ink: #2b5797;
+    --ao-blocked: #e3b437;
+    --ao-blocked-ink: #8a5a00;
+    --ao-done: #7fa65a;
+    --ao-done-ink: #3b6d11;
+    --ao-failed: #e24b4a;
+    --ao-failed-ink: #a32d2d;
+    --ao-stopped: #b4b2a9;
+    --ao-stopped-ink: #5f5e5a;
+    --ao-screen-off: #444441;
+
+    // PC
+    --ao-pc-on: #7fd35a;
+    --ao-pc-off: #77746c;
+    --ao-pc-waking: #e3b437;
+
+    // Bisel de los botones
+    --ao-bevel-light: #ffffff;
+    --ao-bevel-dark: #b9b6aa;
+    --ao-lit: #e3b437;
+    --ao-lit-light: #f6d77a;
+    --ao-lit-dark: #b88a1e;
+    --ao-primary-light: #5a82bf;
+    --ao-primary-dark: #1e3f6e;
+}
