@@ -102,6 +102,12 @@ describe('createKeepAwake', () => {
     expect(logs).toEqual([]);
   });
 
+  it('starts one child for an OpenCode working agent', () => {
+    const { keepAwake, processes } = setup();
+    keepAwake.update([{ ...agent('working'), engine: 'opencode' }]);
+    expect(processes).toHaveLength(1);
+  });
+
   it('closes stdin when no agent is working and does not log it', () => {
     const { keepAwake, processes, logs } = setup();
     keepAwake.update([agent('working')]);

@@ -83,7 +83,7 @@ export async function queryOpenCode(options: QueryOpenCodeOptions): Promise<Open
   const { opencodePath, run = runOpenCode } = options;
   const call = (args: readonly string[]) => run(opencodePath, args);
   if ((await call(['service', 'status'])).trim() === 'stopped') return null;
-  const sessions = parseSessions(await call(['api', 'GET', '/api/session']));
+  const sessions = parseSessions(await call(['api', 'GET', '/api/session?parentID=null']));
   const runningIds = parseActiveIds(await call(['api', 'GET', '/api/session/active']));
   const permissions = await Promise.all(
     runningIds.map(async (id) => {
