@@ -15,9 +15,10 @@ It is still read only. Nothing from phase 2 is brought forward: the office neith
 
 | Topic | Decision | Consequence |
 | --- | --- | --- |
-| Where OpenCode runs | Its shared background service, the default of every local client (desktop app, TUI) | Sessions opened from Zed or with `--standalone` are not seen |
+| Where OpenCode runs | Its shared background service, the default of every local client (desktop app, TUI, Zed) | Only sessions started with `--standalone` are not seen |
 | How agent-server asks | `opencode api` with `execFile`, `shell: false` and fixed arguments | The CLI finds the service and authenticates; agent-server stores no port or password |
-| Service stopped | agent-server does not start it | No OpenCode agents are shown until the person opens OpenCode |
+| Service startup | Task Scheduler task at logon, with the PC user, that runs `opencode-cli.exe service start` | It is always running, like agent-server; it survives suspend |
+| Service stopped | agent-server does not start it | No OpenCode agents are shown until it runs again |
 | Worktrees | Optional `worktreesPath` per department in the local configuration | Sessions and reviews in `agents-office-wt\…` belong to their room |
 | Finished sessions | Running ones and the ones updated since 00:00 (PC local time) | Same window as the blackboard's day count |
 | DeepSeek look | Own fixed shirt and tie colors, outside the Claude cycle | Same sprites and poses; only the color variables change |
@@ -29,13 +30,15 @@ Checked on 16/12/2026 against OpenCode 2.5.1 (the desktop app's `resources\openc
 version), its OpenAPI document (`GET /openapi.json`) and real output. The npm `opencode` in the `PATH` is an old 1.19.6
 and is not used: the configuration names the executable.
 
-- `opencode api GET /api/session` → `{ data: Session.Info[], cursor }`, newest first. Fields used:
+- `opencode api GET /api/session?parentID=null` → `{ data: Session.Info[], cursor }`, root sessions only, newest first.
+  Query parameters go inside the path: `opencode api --param` only fills path parameters. Fields used:
   - `id` (`ses_…`), `title` (optional), `location.directory` (on Windows, with backslashes), `outcome` (optional:
     `succeeded`, `failed` or `interrupted`), `time.created`, `time.updated` and `time.archived` (optional), Unix ms.
   - Also present and not used: `projectID`, `agent`, `model`, `cost`, `tokens`, `permissions`, `time.busy`, `time.idle`.
 - `opencode api GET /api/session/active` → `{ data: { [sessionId]: { type: 'running' } } }`.
 - `opencode api GET /api/session/{id}/permission` → `{ data: Permission.Request[] }`: the requests waiting for the person.
-- `opencode service status` → `stopped` or a running status; when stopped, agent-server does not call `opencode api`.
+- `opencode service status` → `stopped` when it is stopped, or its URL (`http://127.0.0.1:<port>`, a different port
+  each time) when it runs; exit code 0 in both cases. When stopped, agent-server does not call `opencode api`.
 
 Real example, shortened:
 
@@ -55,7 +58,7 @@ Real example, shortened:
 | Not running, `outcome: 'failed'` | `failed` | `null` |
 | Not running, `outcome: 'interrupted'` | `stopped` | `null` |
 
-A session that is not running and has no `outcome`, an archived one, or one with a `parentID` is dropped.
+A session that is not running and has no `outcome`, or an archived one, is dropped.
 
 ## Shared contract (additive)
 
@@ -102,7 +105,7 @@ The plugin lives in the private `.git-ai` repository, not in this one. Its round
    per department, optional `worktreesPath` (absolute, existing folder). If anything fails, the server does not start.
 2. **OpenCode module**, the only one that calls `opencode`, with `execFile(opencodePath, args, { shell: false, timeout })`:
    - `['service', 'status']`. If it is stopped, no OpenCode agents and nothing else is called.
-   - `['api', 'GET', '/api/session']` and `['api', 'GET', '/api/session/active']`.
+   - `['api', 'GET', '/api/session?parentID=null']` and `['api', 'GET', '/api/session/active']`.
    - For each running session of a room, `['api', 'GET', `/api/session/${id}/permission`]`. The `id` comes from the
      parsed output and must match `^ses_[A-Za-z0-9]+$` before it goes into the arguments.
    - Output parsed as `unknown` and validated with type guards; whatever does not fit is dropped.
@@ -166,11 +169,13 @@ At most 400 lines each, tests included, in this order.
 ## Installation
 
 - [ ] `opencodePath` and the `worktreesPath` of each department in agent-server's local configuration.
-- [ ] Use OpenCode from the desktop app or the TUI (shared service) for the work that should be seen in the office.
+- [ ] OpenCode service with a Task Scheduler task "at logon" with the PC user: `opencode-cli.exe service start`, from
+  the desktop app's `resources` folder. The command starts the service and returns at once (checked on 16/12/2026).
 
 ## Checks before PR 1b-3
 
-- [ ] Whether Zed (ACP) connects to the shared service: open a session from Zed and look for it in `/api/session/active`.
-  If it does, Zed sessions are seen too and nothing in the design changes.
-- [ ] Whether `GET /api/session` returns child sessions (subagents) without the `parentID` filter.
-- [ ] What `opencode service status` prints when the service is running, to tell it apart from `stopped`.
+- [x] Whether Zed (ACP) connects to the shared service: yes. With the service running, a session opened from Zed in
+  `agents-office` appeared in `/api/session` with its directory, agent and `outcome` (16/12/2026).
+- [x] Child sessions (subagents): none exist yet to check the default list, so agent-server always asks for root
+  sessions with `parentID=null` (checked on 16/12/2026: with it, only the 8 root sessions; with an unknown parent, none).
+- [x] What `opencode service status` prints when the service runs: its URL, as described above (16/12/2026).
