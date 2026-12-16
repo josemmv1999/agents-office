@@ -10,7 +10,12 @@ const POLL_INTERVAL_MS = 30_000;
 try {
   const config = loadConfig(process.env.AGENT_OFFICE_CONFIG ?? defaultConfig);
   const keepAwake = createKeepAwake();
-  const office = createOfficeService({ claudePath: config.claudePath, floors: config.floors, keepAwake });
+  const office = createOfficeService({
+    claudePath: config.claudePath,
+    opencodePath: config.opencodePath,
+    floors: config.floors,
+    keepAwake,
+  });
   await startServer(config.port, { allowedOrigins: config.allowedOrigins, getOffice: office.getSnapshot });
   const poll = () => {
     office.getSnapshot().catch(() => console.error('Office poll failed'));

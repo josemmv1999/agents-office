@@ -123,7 +123,7 @@ describe('queryOpenCode', () => {
   it('queries sessions, active ids and only valid running permissions', async () => {
     const { calls, run } = makeRunner({
       'service status': 'running',
-      'api GET /api/session': raw([session]),
+      'api GET /api/session?parentID=null': raw([session]),
       'api GET /api/session/active': raw({
         ses_abc123: { type: 'running' },
         '../injected': { type: 'running' },
@@ -135,7 +135,7 @@ describe('queryOpenCode', () => {
     const result = await queryOpenCode({ opencodePath: 'opencode.exe', run });
     expect(calls).toEqual([
       ['service', 'status'],
-      ['api', 'GET', '/api/session'],
+      ['api', 'GET', '/api/session?parentID=null'],
       ['api', 'GET', '/api/session/active'],
       ['api', 'GET', '/api/session/ses_abc123/permission'],
       ['api', 'GET', '/api/session/ses_two/permission'],
@@ -155,7 +155,7 @@ describe('queryOpenCode', () => {
   it('rejects when the session answer is invalid', async () => {
     const { run } = makeRunner({
       'service status': 'running',
-      'api GET /api/session': 'not-json',
+      'api GET /api/session?parentID=null': 'not-json',
     });
     await expect(queryOpenCode({ opencodePath: 'opencode.exe', run })).rejects.toThrow();
   });

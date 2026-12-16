@@ -1,7 +1,8 @@
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { assignDepartment, parseCliAgents, publicFloors, toAgents } from '../src/agents.ts';
+import { assignDepartment, parseCliAgents, publicFloors, toAgents, toOpenCodeAgents } from '../src/agents.ts';
 import type { FloorConfig } from '../src/config.ts';
+import type { OpenCodeResult, OpenCodeSession } from '../src/opencode.ts';
 
 function makeFloors(entries: [string, string][]): FloorConfig[] {
   return [{ id: 'floor', name: 'Floor', departments: entries.map(([id, path]) => ({ id, name: id, path })) }];
@@ -66,6 +67,123 @@ describe('assignDepartment', () => {
   it('normalizes separators and Windows case', () => {
     expect(assignDepartment(web.replaceAll('\\', '/'), config)).toBe('web');
     if (process.platform === 'win32') expect(assignDepartment(web.toUpperCase(), config)).toBe('web');
+  });
+});
+
+describe('toOpenCodeAgents', () => {
+  const today = new Date(2026, 11, 16, 12).getTime();
+  const midnight = new Date(2026, 11, 16).getTime();
+  const web = resolve('projects', 'web');
+  const webFloors = makeFloors([['web', web]]);
+  function session(overrides: Partial<OpenCodeSession> = {}): OpenCodeSession {
+    return {
+      id: 'ses_abc',
+      title: 'Task',
+      directory: web,
+      outcome: 'succeeded',
+      createdAt: 100,
+      updatedAt: today,
+      ...overrides,
+    };
+  }
+  function map(
+    entry: OpenCodeSession,
+    runningIds: string[] = [],
+    permissionIds: string[] = [],
+    floors: readonly FloorConfig[] = webFloors,
+  ) {
+    const result: OpenCodeResult = { sessions: [entry], runningIds, permissionIds };
+    return toOpenCodeAgents(result, floors, today);
+  }
+  const stateTable: [string, Partial<OpenCodeSession>, string[], string[], string, string | null][] = [
+    ['running with permission', { outcome: null }, ['ses_abc'], ['ses_abc'], 'blocked', 'permission prompt'],
+    ['running without permission', { outcome: null }, ['ses_abc'], [], 'working', null],
+    ['succeeded', {}, [], [], 'done', null],
+    ['failed', { outcome: 'failed' }, [], [], 'failed', null],
+    ['interrupted', { outcome: 'interrupted' }, [], [], 'stopped', null],
+  ];
+
+  it.each(stateTable)('maps a %s session', (_label, overrides, runningIds, permissions, state, waitingFor) => {
+    expect(map(session(overrides), runningIds, permissions)).toEqual([
+      {
+        id: 'ses_abc',
+        name: 'Task',
+        departmentId: 'web',
+        engine: 'opencode',
+        state,
+        waitingFor,
+        startedAt: 100,
+      },
+    ]);
+  });
+
+  it('drops a session that is not running and has no outcome', () => {
+    expect(map(session({ outcome: null }))).toEqual([]);
+  });
+
+  it('keeps a session updated today', () => {
+    expect(map(session({ updatedAt: today }))).toHaveLength(1);
+  });
+
+  it('drops a session updated yesterday', () => {
+    expect(map(session({ updatedAt: midnight - 1 }))).toEqual([]);
+  });
+
+  it('keeps a running session updated yesterday', () => {
+    const [agent] = map(session({ updatedAt: midnight - 1 }), ['ses_abc']);
+    expect(agent.state).toBe('working');
+  });
+
+  it('keeps a session updated exactly at midnight', () => {
+    expect(map(session({ updatedAt: midnight }))).toHaveLength(1);
+  });
+
+  it('assigns a session inside a department path', () => {
+    const [agent] = map(session({ directory: resolve(web, 'src') }));
+    expect(agent.departmentId).toBe('web');
+  });
+
+  it('assigns a session inside a department worktreesPath', () => {
+    const worktrees = resolve('projects', 'web-wt');
+    const floors: FloorConfig[] = [
+      {
+        id: 'f',
+        name: 'Floor',
+        departments: [{ id: 'web', name: 'Web', path: web, worktreesPath: worktrees }],
+      },
+    ];
+    const [agent] = map(session({ directory: resolve(worktrees, 'task') }), [], [], floors);
+    expect(agent.departmentId).toBe('web');
+  });
+
+  it('drops a session outside every path and worktreesPath', () => {
+    const worktrees = resolve('projects', 'web-wt');
+    const floors: FloorConfig[] = [
+      {
+        id: 'f',
+        name: 'Floor',
+        departments: [{ id: 'web', name: 'Web', path: web, worktreesPath: worktrees }],
+      },
+    ];
+    const agent = map(session({ directory: resolve('projects', 'other') }), [], [], floors);
+    expect(agent).toEqual([]);
+  });
+
+  it('prefers a worktreesPath inside another department path', () => {
+    const shared = resolve('projects', 'agents-office');
+    const worktrees = resolve(shared, 'worktrees');
+    const floors: FloorConfig[] = [
+      {
+        id: 'f',
+        name: 'Floor',
+        departments: [
+          { id: 'agents', name: 'Agents', path: shared },
+          { id: 'other', name: 'Other', path: resolve('projects', 'other'), worktreesPath: worktrees },
+        ],
+      },
+    ];
+    const [agent] = map(session({ directory: resolve(worktrees, 'task') }), [], [], floors);
+    expect(agent.departmentId).toBe('other');
   });
 });
 

@@ -1,8 +1,9 @@
 import { resolve } from 'node:path';
 import type { Agent } from '@agent-office/shared';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FloorConfig } from '../src/config.ts';
 import { createOfficeService } from '../src/office.ts';
+import type { OpenCodeResult } from '../src/opencode.ts';
 
 const web = resolve('projects', 'web');
 const floors: FloorConfig[] = [{ id: 'f', name: 'Floor', departments: [{ id: 'web', name: 'Web', path: web }] }];
@@ -11,39 +12,66 @@ const raw = JSON.stringify([
   { id: 'a', cwd: web, kind: 'background', startedAt: 10, state: 'working', name: 'agent' },
   { id: 'i', cwd: web, kind: 'interactive', startedAt: 11, state: 'working' },
 ]);
+const opencodeOptions = { opencodePath: 'opencode.exe', queryOpenCode: async () => null };
+const opencodeSession = {
+  id: 'ses_oc1',
+  title: 'DeepSeek task',
+  directory: web,
+  outcome: null,
+  createdAt: 20,
+  updatedAt: 30,
+};
+const opencodeWorking: OpenCodeResult = {
+  sessions: [opencodeSession],
+  runningIds: ['ses_oc1'],
+  permissionIds: [],
+};
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('createOfficeService', () => {
   it('caches the CLI result for 3 seconds', async () => {
     let now = 1000;
     let calls = 0;
+    let opencodeCalls = 0;
     const service = createOfficeService({
       claudePath: 'claude.exe',
+      opencodePath: 'opencode.exe',
       floors,
       keepAwake,
       runCli: async () => {
         calls += 1;
         return raw;
       },
+      queryOpenCode: async () => {
+        opencodeCalls += 1;
+        return null;
+      },
       now: () => now,
     });
     const first = await service.getSnapshot();
     expect(calls).toBe(1);
+    expect(opencodeCalls).toBe(1);
     expect(first.agents.map((agent) => agent.id)).toEqual(['a']);
     expect(first.floors).toEqual([{ id: 'f', name: 'Floor', departments: [{ id: 'web', name: 'Web' }] }]);
     expect(first.updatedAt).toBe(1000);
     now = 3999;
     expect(await service.getSnapshot()).toEqual(first);
     expect(calls).toBe(1);
+    expect(opencodeCalls).toBe(1);
     now = 4000;
     await service.getSnapshot();
     expect(calls).toBe(2);
+    expect(opencodeCalls).toBe(2);
   });
 
   it('shares a single CLI call between concurrent requests', async () => {
     let resolveCli: (value: string) => void = () => {};
     let calls = 0;
+    let opencodeCalls = 0;
     const service = createOfficeService({
       claudePath: 'claude.exe',
+      opencodePath: 'opencode.exe',
       floors,
       keepAwake,
       runCli: () => {
@@ -52,12 +80,17 @@ describe('createOfficeService', () => {
           resolveCli = resolve;
         });
       },
+      queryOpenCode: async () => {
+        opencodeCalls += 1;
+        return null;
+      },
     });
     const first = service.getSnapshot();
     const second = service.getSnapshot();
     resolveCli(raw);
     const snapshots = await Promise.all([first, second]);
     expect(calls).toBe(1);
+    expect(opencodeCalls).toBe(1);
     expect(snapshots[0]).toEqual(snapshots[1]);
   });
 
@@ -65,6 +98,7 @@ describe('createOfficeService', () => {
     let calls = 0;
     const service = createOfficeService({
       claudePath: 'claude.exe',
+      ...opencodeOptions,
       floors,
       keepAwake,
       runCli: async () => {
@@ -83,6 +117,7 @@ describe('createOfficeService', () => {
     let fail = true;
     const service = createOfficeService({
       claudePath: 'claude.exe',
+      ...opencodeOptions,
       floors,
       keepAwake: { update: (agents) => updates.push(agents) },
       runCli: async () => {
@@ -97,5 +132,122 @@ describe('createOfficeService', () => {
     expect(updates).toEqual([]);
     const snapshot = await service.getSnapshot();
     expect(updates).toEqual([snapshot.agents]);
+  });
+
+  it('merges Claude and OpenCode agents with their engines', async () => {
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: async () => raw,
+      queryOpenCode: async () => opencodeWorking,
+    });
+    const snapshot = await service.getSnapshot();
+    expect(snapshot.agents.map((agent) => [agent.id, agent.engine])).toEqual([
+      ['a', 'claude'],
+      ['ses_oc1', 'opencode'],
+    ]);
+  });
+
+  it('logs an OpenCode failure without its text and keeps the Claude part', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const failure = Object.assign(new Error('C:\\secret\\output'), { code: 'ETIMEDOUT' });
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: async () => raw,
+      queryOpenCode: async () => {
+        throw failure;
+      },
+    });
+    const snapshot = await service.getSnapshot();
+    expect(snapshot.agents.map((agent) => agent.id)).toEqual(['a']);
+    expect(log).toHaveBeenCalledWith('OpenCode query failed: ETIMEDOUT');
+  });
+
+  it('answers without OpenCode agents when the service is stopped', async () => {
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: async () => raw,
+      queryOpenCode: async () => null,
+    });
+    const snapshot = await service.getSnapshot();
+    expect(snapshot.agents.map((agent) => agent.id)).toEqual(['a']);
+  });
+
+  it('rejects when Claude fails even if OpenCode answered', async () => {
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: async () => {
+        throw new Error('boom');
+      },
+      queryOpenCode: async () => opencodeWorking,
+    });
+    await expect(service.getSnapshot()).rejects.toThrow('boom');
+  });
+
+  it('starts both queries before either resolves', async () => {
+    const started: string[] = [];
+    let resolveCli: (value: string) => void = () => {};
+    let resolveOpenCode: (value: OpenCodeResult | null) => void = () => {};
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: () => {
+        started.push('claude');
+        return new Promise<string>((resolve) => {
+          resolveCli = resolve;
+        });
+      },
+      queryOpenCode: () => {
+        started.push('opencode');
+        return new Promise<OpenCodeResult | null>((resolve) => {
+          resolveOpenCode = resolve;
+        });
+      },
+    });
+    const pending = service.getSnapshot();
+    expect(started).toEqual(['claude', 'opencode']);
+    resolveCli(raw);
+    resolveOpenCode(opencodeWorking);
+    const snapshot = await pending;
+    expect(snapshot.agents.map((agent) => agent.id)).toEqual(['a', 'ses_oc1']);
+  });
+
+  it('passes an OpenCode working agent to keep-awake', async () => {
+    const updates: (readonly Agent[])[] = [];
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake: { update: (agents) => updates.push(agents) },
+      runCli: async () => '[]',
+      queryOpenCode: async () => opencodeWorking,
+    });
+    await service.getSnapshot();
+    expect(updates).toEqual([
+      [
+        {
+          id: 'ses_oc1',
+          name: 'DeepSeek task',
+          departmentId: 'web',
+          engine: 'opencode',
+          state: 'working',
+          waitingFor: null,
+          startedAt: 20,
+        },
+      ],
+    ]);
   });
 });
