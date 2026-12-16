@@ -2,18 +2,19 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { ConfigError, loadConfig, validateConfig } from '../src/config.ts';
+import { ConfigError, loadConfig, validateConfig, type DepartmentConfig } from '../src/config.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'agent-office-'));
 writeFileSync(join(dir, 'file.txt'), 'x');
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function validConfig() {
-  const departments = [{ id: 'web', name: 'Web', path: dir }];
+  const departments: DepartmentConfig[] = [{ id: 'web', name: 'Web', path: dir }];
   return {
     port: 4310,
     allowedOrigins: ['https://office.example'],
     claudePath: join(dir, 'file.txt'),
+    opencodePath: join(dir, 'file.txt'),
     floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments }],
   };
 }
@@ -29,6 +30,10 @@ const invalidTopLevel: [string, Record<string, unknown>, RegExp][] = [
   ['relative claudePath', { claudePath: 'claude.exe' }, /absolute path/],
   ['missing claudePath', { claudePath: join(dir, 'missing.exe') }, /not a file/],
   ['directory claudePath', { claudePath: dir }, /not a file/],
+  ['missing opencodePath', { opencodePath: undefined }, /absolute path/],
+  ['relative opencodePath', { opencodePath: 'opencode.exe' }, /absolute path/],
+  ['nonexistent opencodePath', { opencodePath: join(dir, 'missing.exe') }, /not a file/],
+  ['directory opencodePath', { opencodePath: dir }, /not a file/],
   ['departments not an array', { floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments: {} }] }, /departments/],
   ['floor not an object', { floors: [null] }, /must be an object/],
   [
@@ -57,6 +62,21 @@ const invalidChanges: [string, (config: Config) => void, RegExp][] = [
   ['relative path', (c) => { c.floors[0]!.departments[0]!.path = 'relative/path'; }, /absolute path/],
   ['missing path', (c) => { c.floors[0]!.departments[0]!.path = join(dir, 'missing'); }, /does not exist/],
   ['file path', (c) => { c.floors[0]!.departments[0]!.path = join(dir, 'file.txt'); }, /not a directory/],
+  [
+    'relative worktreesPath',
+    (c) => { c.floors[0]!.departments[0]!.worktreesPath = 'relative/path'; },
+    /absolute path/,
+  ],
+  [
+    'missing worktreesPath',
+    (c) => { c.floors[0]!.departments[0]!.worktreesPath = join(dir, 'missing'); },
+    /does not exist/,
+  ],
+  [
+    'file worktreesPath',
+    (c) => { c.floors[0]!.departments[0]!.worktreesPath = join(dir, 'file.txt'); },
+    /not a directory/,
+  ],
 ];
 describe('validateConfig', () => {
   it('accepts a valid config', () => {
@@ -65,6 +85,11 @@ describe('validateConfig', () => {
   it('allows a floor and a department to share an id', () => {
     const config = validConfig();
     config.floors[0]!.id = 'web';
+    expect(validateConfig(config)).toEqual(config);
+  });
+  it('accepts a department worktreesPath folder', () => {
+    const config = validConfig();
+    config.floors[0]!.departments[0]!.worktreesPath = dir;
     expect(validateConfig(config)).toEqual(config);
   });
   it.each([[null], [{}], [{ floors: {} }]])('rejects %s as config', (value) => {

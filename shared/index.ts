@@ -1,4 +1,6 @@
 export type AgentState = 'working' | 'blocked' | 'done' | 'failed' | 'stopped';
+export type AgentEngine = 'claude' | 'opencode';
+export type ReviewPhase = 'checks' | 'reviewing' | 'fixing' | 'approved' | 'stopped';
 export type PcStatus = 'unknown' | 'online' | 'offline' | 'waking';
 
 export interface Department { id: string; name: string }
@@ -8,12 +10,23 @@ export interface Agent {
   id: string;
   name: string | null;
   departmentId: string;
+  engine: AgentEngine;
   state: AgentState;
   waitingFor: string | null;
   startedAt: number;
 }
 
-export interface OfficeSnapshot { floors: Floor[]; agents: Agent[]; updatedAt: number }
+export interface Review {
+  id: string;
+  departmentId: string;
+  branch: string;
+  round: number;
+  maxRounds: number;
+  phase: ReviewPhase;
+  updatedAt: number;
+}
+
+export interface OfficeSnapshot { floors: Floor[]; agents: Agent[]; reviews: Review[]; updatedAt: number }
 export interface PcStatusResponse { status: PcStatus }
 export interface ApiError { error: 'cli' | 'pc-offline' | 'origin' | 'not-found' | 'wake' }
 const AGENT_STATE_FLAGS: Record<AgentState, true> = {

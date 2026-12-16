@@ -11,12 +11,12 @@ import {
 } from './office-store';
 const floor: Floor = { id: 'floor', name: 'Floor', departments: [{ id: 'room', name: 'Room' }] };
 const agent: Agent = {
-  id: 'agent', name: 'agent', departmentId: 'room',
+  id: 'agent', name: 'agent', departmentId: 'room', engine: 'claude',
   state: 'working', waitingFor: null, startedAt: 10,
 };
-const snapshot: OfficeSnapshot = { floors: [floor], agents: [agent], updatedAt: 20 };
+const snapshot: OfficeSnapshot = { floors: [floor], agents: [agent], reviews: [], updatedAt: 20 };
 const secondFloor: Floor = { id: 'floor-2', name: 'Floor 2', departments: [] };
-const twoFloors: OfficeSnapshot = { floors: [floor, secondFloor], agents: [agent], updatedAt: 20 };
+const twoFloors: OfficeSnapshot = { floors: [floor, secondFloor], agents: [agent], reviews: [], updatedAt: 20 };
 const groupedFloor: Floor = {
   id: 'floor', name: 'Floor', departments: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }],
 };
@@ -27,7 +27,9 @@ const groupedAgents: Agent[] = [
   { ...agent, id: 'b1', name: 'b1', departmentId: 'b', state: 'done' },
   { ...agent, id: 'c1', name: 'c1', departmentId: 'c', state: 'failed' },
 ];
-const groupedSnapshot: OfficeSnapshot = { floors: [groupedFloor, otherFloor], agents: groupedAgents, updatedAt: 20 };
+const groupedSnapshot: OfficeSnapshot = {
+  floors: [groupedFloor, otherFloor], agents: groupedAgents, reviews: [], updatedAt: 20,
+};
 describe('OfficeStore', () => {
   let store: InstanceType<typeof OfficeStore>;
   let http: HttpTestingController;

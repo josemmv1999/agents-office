@@ -80,7 +80,7 @@ describe('toAgents and publicFloors', () => {
       ]),
     );
     expect(toAgents(parsed, config)).toEqual([
-      { id: 'a', name: 'n', departmentId: 'web', state: 'done', waitingFor: null, startedAt: 5 },
+      { id: 'a', name: 'n', departmentId: 'web', engine: 'claude', state: 'done', waitingFor: null, startedAt: 5 },
     ]);
     expect(publicFloors(config)).toEqual([{ id: 'floor', name: 'Floor', departments: [{ id: 'web', name: 'web' }] }]);
   });

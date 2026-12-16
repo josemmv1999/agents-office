@@ -33,7 +33,7 @@ export function createOfficeService(options: OfficeServiceOptions): OfficeServic
     return cached;
   }
   function toSnapshot(office: CachedOffice): OfficeSnapshot {
-    return { floors: floorsSnapshot, agents: office.agents, updatedAt: office.updatedAt };
+    return { floors: floorsSnapshot, agents: office.agents, reviews: [], updatedAt: office.updatedAt };
   }
   function getSnapshot(): Promise<OfficeSnapshot> {
     if (cached !== null && now() - cached.updatedAt < CACHE_TTL_MS) return Promise.resolve(toSnapshot(cached));
