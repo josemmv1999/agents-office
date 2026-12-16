@@ -172,7 +172,11 @@ describe('gateway', () => {
   it('proxies the office snapshot', async () => {
     const snapshot: OfficeSnapshot = {
       floors: [{ id: 'f', name: 'F', departments: [{ id: 'd', name: 'D' }] }],
-      agents: [{ id: 'a', name: 'agent', departmentId: 'd', state: 'working', waitingFor: null, startedAt: 10 }],
+      agents: [{
+        id: 'a', name: 'agent', departmentId: 'd', engine: 'claude',
+        state: 'working', waitingFor: null, startedAt: 10,
+      }],
+      reviews: [],
       updatedAt: 10,
     };
     const reply = { status: 200, body: JSON.stringify(snapshot) };

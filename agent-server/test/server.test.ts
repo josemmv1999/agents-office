@@ -6,7 +6,7 @@ import { startServer } from '../src/server.ts';
 const servers: Server[] = [];
 
 async function start(
-  getOffice: () => Promise<OfficeSnapshot> = async () => ({ floors: [], agents: [], updatedAt: 1 }),
+  getOffice: () => Promise<OfficeSnapshot> = async () => ({ floors: [], agents: [], reviews: [], updatedAt: 1 }),
 ) {
   const server = await startServer(0, { allowedOrigins: ['https://office.example'], getOffice });
   servers.push(server);
@@ -63,7 +63,7 @@ describe('agent-server', () => {
     expect(await health(url, undefined, '/api/unknown')).toEqual({ status: 404, body: { error: 'not-found' } });
   });
   it('returns the office snapshot', async () => {
-    const snapshot: OfficeSnapshot = { floors: [], agents: [], updatedAt: 1 };
+    const snapshot: OfficeSnapshot = { floors: [], agents: [], reviews: [], updatedAt: 1 };
     const { url } = await start(async () => snapshot);
     expect(await health(url, undefined, '/api/office')).toEqual({ status: 200, body: snapshot });
   });

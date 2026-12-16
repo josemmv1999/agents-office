@@ -66,6 +66,7 @@ export function toAgents(parsed: readonly ParsedAgent[], floors: readonly FloorC
             id: agent.id,
             name: agent.name,
             departmentId,
+            engine: 'claude',
             state: agent.state,
             waitingFor: agent.waitingFor,
             startedAt: agent.startedAt,

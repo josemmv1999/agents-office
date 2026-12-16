@@ -54,7 +54,7 @@ class FakeProcess implements KeepAwakeProcess {
 }
 
 function agent(state: Agent['state']): Agent {
-  return { id: 'a', name: null, departmentId: 'web', state, waitingFor: null, startedAt: 1 };
+  return { id: 'a', name: null, departmentId: 'web', engine: 'claude', state, waitingFor: null, startedAt: 1 };
 }
 
 function setup() {

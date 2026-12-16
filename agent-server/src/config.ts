@@ -3,9 +3,15 @@ import { isAbsolute } from 'node:path';
 import type { Department } from '@agent-office/shared';
 import { isRecord } from './guards.ts';
 
-export type DepartmentConfig = Department & { path: string };
+export type DepartmentConfig = Department & { path: string; worktreesPath?: string };
 export interface FloorConfig { id: string; name: string; departments: DepartmentConfig[] }
-export interface AppConfig { port: number; allowedOrigins: string[]; claudePath: string; floors: FloorConfig[] }
+export interface AppConfig {
+  port: number;
+  allowedOrigins: string[];
+  claudePath: string;
+  opencodePath: string;
+  floors: FloorConfig[];
+}
 export class ConfigError extends Error {
   constructor(errors: string[]) {
     super(`Invalid config:\n- ${errors.join('\n- ')}`);
@@ -72,7 +78,19 @@ function parseDepartment(value: unknown, label: string, ids: Set<string>, errors
   const id = parseSlug(value.id, `${label}.id`, ids, errors);
   const name = parseName(value.name, `${label}.name`, errors);
   const path = parsePath(value.path, `${label}.path`, 'directory', errors);
-  return id === null || name === null || path === null ? null : { id, name, path };
+  const worktreesPath =
+    value.worktreesPath === undefined
+      ? undefined
+      : parsePath(value.worktreesPath, `${label}.worktreesPath`, 'directory', errors);
+  if (
+    id === null ||
+    name === null ||
+    path === null ||
+    worktreesPath === null
+  ) {
+    return null;
+  }
+  return worktreesPath === undefined ? { id, name, path } : { id, name, path, worktreesPath };
 }
 function parseFloor(
   value: unknown,
@@ -104,6 +122,7 @@ export function validateConfig(value: unknown): AppConfig {
   const port = parsePort(value.port, errors);
   const allowedOrigins = parseOrigins(value.allowedOrigins, errors);
   const claudePath = parsePath(value.claudePath, 'claudePath', 'file', errors);
+  const opencodePath = parsePath(value.opencodePath, 'opencodePath', 'file', errors);
   if (!Array.isArray(value.floors)) throw new ConfigError([...errors, 'floors must be an array']);
   const floorIds = new Set<string>();
   const roomIds = new Set<string>();
@@ -116,11 +135,12 @@ export function validateConfig(value: unknown): AppConfig {
     port === null ||
     allowedOrigins === null ||
     claudePath === null ||
+    opencodePath === null ||
     errors.length > 0
   ) {
     throw new ConfigError(errors);
   }
-  return { port, allowedOrigins, claudePath, floors };
+  return { port, allowedOrigins, claudePath, opencodePath, floors };
 }
 export function loadConfig(filePath: string): AppConfig {
   let raw: string;
