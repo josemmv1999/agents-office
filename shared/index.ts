@@ -36,6 +36,13 @@ const AGENT_STATE_FLAGS: Record<AgentState, true> = {
   failed: true,
   stopped: true,
 };
+const REVIEW_PHASE_FLAGS: Record<ReviewPhase, true> = {
+  checks: true,
+  reviewing: true,
+  fixing: true,
+  approved: true,
+  stopped: true,
+};
 const API_ERROR_FLAGS: Record<ApiError['error'], true> = {
   cli: true,
   'pc-offline': true,
@@ -44,4 +51,5 @@ const API_ERROR_FLAGS: Record<ApiError['error'], true> = {
   wake: true,
 };
 export const AGENT_STATES: readonly string[] = Object.keys(AGENT_STATE_FLAGS);
+export const REVIEW_PHASES: readonly string[] = Object.keys(REVIEW_PHASE_FLAGS);
 export const API_ERRORS: readonly string[] = Object.keys(API_ERROR_FLAGS);
