@@ -24,6 +24,14 @@
     --ao-sign-room: #2b5797;
     --ao-sign-boss: #8c6a47;
     --ao-cork: #b88a4e;
+    --ao-facade: #b9ae98;
+    --ao-facade-night: #2a2a33;
+    --ao-slab: #77746c;
+    --ao-slab-night: #1e1f26;
+    --ao-parapet: #9d927c;
+    --ao-lobby-tile: #d9d2c0;
+    --ao-lobby-tile-alt: #c7bfab;
+    --ao-street: #4c4e52;
     --ao-working: #3a6fd8;
     --ao-working-ink: #2b5797;
     --ao-blocked: #e3b437;
@@ -260,6 +268,109 @@
     animation: ao-blink 2s steps(1) infinite;
 }
 
+.ao-building {
+    container-type: inline-size;
+}
+
+.ao-building__roof {
+    display: flex;
+    justify-content: flex-end;
+    padding-inline: 1.25rem;
+    border-bottom: 0.625rem solid var(--ao-parapet);
+}
+
+.ao-building__body {
+    background: var(--ao-facade);
+    padding-inline: 1.25rem;
+    box-shadow: 0 0 0 0.125rem var(--ao-outline);
+}
+
+.ao-storey {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--ao-carpet);
+    border-bottom: 0.625rem solid var(--ao-slab);
+}
+
+.ao-storey > .ao-whiteboard {
+    flex-basis: 100%;
+}
+
+.ao-storey__landing {
+    display: flex;
+    justify-content: center;
+    padding-top: 2.75rem;
+    width: 7.5rem;
+    background: linear-gradient(
+        var(--ao-wall) 0 5.875rem,
+        var(--ao-wall-base) 5.875rem 6.1875rem,
+        var(--ao-carpet) 6.1875rem
+    );
+}
+
+.ao-plaque {
+    font-family: "Silkscreen", monospace;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--ao-ink);
+    color: var(--ao-lit);
+    text-align: center;
+    box-shadow: 0 0 0 0.125rem var(--ao-outline);
+}
+
+.ao-lobby {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-inline: 1rem;
+    background:
+        linear-gradient(
+            var(--ao-wall) 0 3.125rem,
+            var(--ao-wall-base) 3.125rem 3.4375rem,
+            transparent 3.4375rem
+        ),
+        repeating-conic-gradient(
+                var(--ao-lobby-tile) 0 25%,
+                var(--ao-lobby-tile-alt) 0 50%
+            )
+            0 0/1.25rem 1.25rem;
+}
+
+.ao-building__street {
+    height: 1.25rem;
+    background: var(--ao-street);
+    box-shadow: 0 0 0 0.125rem var(--ao-outline);
+}
+
+.ao-building--night .ao-building__roof {
+    border-bottom-color: var(--ao-slab-night);
+}
+.ao-building--night .ao-building__body {
+    background: var(--ao-facade-night);
+}
+.ao-building--night .ao-storey {
+    background: var(--ao-outside-night);
+    border-bottom-color: var(--ao-slab-night);
+}
+.ao-building--night .ao-storey__landing,
+.ao-building--night .ao-lobby {
+    background: var(--ao-outside-night);
+}
+
+@container (max-width: 40rem) {
+    .ao-building__body {
+        padding-inline: 0.625rem;
+    }
+    .ao-storey__landing {
+        display: none;
+    }
+}
+.ao-blink {
+    animation: ao-blink 1.2s steps(1) infinite;
+}
+
 .ao-tap-l {
     animation: ao-tap 0.4s steps(1) infinite;
 }
@@ -350,6 +461,7 @@
     .ao-zz-1,
     .ao-zz-2,
     .ao-shake,
+    .ao-blink,
     .ao-led--waking,
     .btn.is-loading::after {
         animation: none;

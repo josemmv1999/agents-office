@@ -32,6 +32,21 @@ npx sass --no-source-map theme/_pixel.scss preview/theme.css
 | `boss-office.svg`                                         | The boss's glass office with its desk            | 240 × 130 (viewBox 48 × 26)               |
 | `boss-bust.svg`                                           | The boss's bust for the phase 2 speech bubble    | 80 × 65                                   |
 | `office-night.svg`                                        | Office in the dark (PC asleep)                   | Full width (viewBox 96 × 26)              |
+| `building-roof.svg`                                       | Roof: water tank, air conditioning, antenna      | 240 × 80 (viewBox 48 × 16)                |
+| `building-elevator.svg`                                   | Elevator on each storey's landing                | 80 × 130 (viewBox 16 × 26)                |
+| `building-lobby.svg`, `building-lobby-night.svg`          | Ground floor: entrance and porter, awake/asleep  | 320 × 130 (viewBox 64 × 26)               |
+
+### The building
+
+`preview/building.html` shows the office as the cross-section of a building, by day and in the dark. From top to bottom:
+`.ao-building__roof` with the roof sprite, `.ao-building__body` (the facades are its side padding) with one
+`.ao-storey` per floor and `.ao-lobby`, and `.ao-building__street`.
+
+- Each storey: its blackboard as the top row, then `.ao-storey__landing` with the elevator, the boss's office and the
+  rooms, as in phase 1. Below 40rem the elevator is not drawn and the rooms take the whole width.
+- In the dark (`.ao-building--night`), each storey is a `.ao-plaque` with the floor name and `office-night.svg`; the
+  lobby uses `building-lobby-night.svg` with the wake notice next to it.
+- The reception plate says "portería" in the sprite; in the app it is a translated text, like the desk plates.
 
 ### How they are put together in Angular
 
