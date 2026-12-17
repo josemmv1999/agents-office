@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16" width="240" height="80" shape-rendering="crispEdges" role="img" aria-label="Azotea con depósito, aire acondicionado y antena">
+<style>@keyframes ao-blink{0%,100%{opacity:1}50%{opacity:.25}}.ao-blink{animation:ao-blink 1.2s steps(1) infinite}@media (prefers-reduced-motion:reduce){.ao-blink{animation:none}}</style>
+<rect x="4" y="10" width="1" height="6" fill="#4F4638"/><rect x="11" y="10" width="1" height="6" fill="#4F4638"/><rect x="4" y="2" width="8" height="1" fill="#6E7177"/><rect x="3" y="3" width="10" height="7" fill="#8A8D93"/><rect x="3" y="5" width="10" height="1" fill="#6E7177"/><rect x="3" y="8" width="10" height="1" fill="#6E7177"/><rect x="4" y="3" width="1" height="7" fill="#B9BCC2"/>
+<rect x="18" y="9" width="12" height="7" fill="#B9BCC2"/><rect x="18" y="9" width="12" height="1" fill="#8A8D93"/><rect x="19" y="11" width="6" height="1" fill="#6E7177"/><rect x="19" y="13" width="6" height="1" fill="#6E7177"/><rect x="26" y="11" width="3" height="3" fill="#6E7177"/><rect x="27" y="12" width="1" height="1" fill="#2A2A28"/>
+<rect x="40" y="1" width="1" height="15" fill="#2A2A28"/><rect x="37" y="4" width="7" height="1" fill="#2A2A28"/><rect x="38" y="7" width="5" height="1" fill="#2A2A28"/><rect class="ao-blink" x="40" y="0" width="1" height="1" fill="#E24B4A"/>
+</svg>
