@@ -35,6 +35,17 @@ npx sass --no-source-map theme/_pixel.scss preview/theme.css
 | `building-roof.svg`                                       | Roof: water tank, air conditioning, antenna      | 240 × 80 (viewBox 48 × 16)                |
 | `building-elevator.svg`                                   | Elevator on each storey's landing                | 80 × 130 (viewBox 16 × 26)                |
 | `building-lobby.svg`, `building-lobby-night.svg`          | Ground floor: entrance and porter, awake/asleep  | 320 × 130 (viewBox 64 × 26)               |
+| `review-<phase>.svg` (`checks`, `reviewing`, `fixing`, `approved`, `stopped`) | Reviewer of one PR, a pose per phase | 64 × 72 (viewBox 16 × 18) |
+
+### Reviews and DeepSeek
+
+- The review board is a `.ao-whiteboard` with one `.ao-review` per PR: the reviewer sprite, the branch
+  (`.ao-review__branch`), "ronda N de M" and the phase text. The reviewer uses the same look variables as the desks.
+- Poses: `checks` waits next to an hourglass, `reviewing` reads the sheet, `fixing` hands it back with red marks,
+  `approved` gives a thumb up with a green stamp, `stopped` crosses its arms with a red stamp on the floor.
+- A DeepSeek agent is the same desk sprite inside `.ao-look--deepseek`, which sets `--agent-shirt` and `--agent-tie` to
+  `--ao-deepseek-shirt` and `--ao-deepseek-tie`. Hair and skin keep the index cycle.
+- Both are in the "Revisiones y DeepSeek" section of `preview/index.html`.
 
 ### The building
 
