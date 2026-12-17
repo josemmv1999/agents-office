@@ -127,14 +127,14 @@ with an OpenCode agent and with a review in `checks`.
 
 ## web (Angular 22)
 
-- **OfficeStore**: `reviews: []` in the initial state; `computed` with the selected floor's reviews. Polling unchanged.
+- **OfficeStore**: `reviews: []` in the initial state; each floor of `building` carries its reviews. Polling unchanged.
 - **DeepSeek look**: `engine === 'opencode'` uses the fixed look, out of the index cycle. The desk's `aria-label` adds the
   engine (translated), because the look is only color.
-- **Review board**: on each floor, after the blackboard and before the boss's office. One reviewer per review with, below,
+- **Review board**: on each floor, after the landing and before the boss's office. One reviewer per review with, below,
   the branch (truncated like the desk plates), "ronda N de M" and the phase text. Empty: a translated "no reviews" line.
 - Same rules as phase 1: standalone, `OnPush`, ngx-translate, container queries, nothing hidden on the phone.
 
-Vitest tests: reviews of the selected floor and the fallback when a floor has none.
+Vitest tests: the reviews of each floor and a floor without reviews.
 
 ## Visual design (added to `design/`)
 
@@ -152,9 +152,65 @@ Vitest tests: reviews of the selected floor and the fallback when a floor has no
   Claude cycle nor by the state colors. Hair and skin keep the cycle.
 - The board is the phase 1 blackboard style (`_pixel.scss`); no white cards.
 
+## Building view (added on 17/12/2026)
+
+The office stops showing one floor at a time: it is the cross-section of an office building, seen from the front like a
+dollhouse. All floors are always visible, stacked from top to bottom, and each one keeps its rooms side by side. The
+phase 1 sprites (desks, boss's office, office in the dark) do not change; only the building around them is new.
+
+| Topic | Decision | Consequence |
+| --- | --- | --- |
+| Floors shown | All, always, stacked | The floor buttons no longer filter: they scroll to the floor |
+| Floor order | By activity, top to bottom (see below) | A floor only moves when its activity level changes |
+| Phone | Each floor fits the width; its boss's office and rooms wrap inside it and the floor grows taller | No horizontal scroll and nothing hidden |
+| Day count | The phase 1 blackboard, one per floor, as the top row of its storey | Each floor shows its name and its own count |
+| PC state | The ground floor is the lobby: a porter at reception, awake with the PC on, asleep with it off | The wake notice and button go in the lobby |
+
+### Floor order
+
+Each floor gets an activity level from its agents:
+
+1. Some agent `blocked` (it waits for the person).
+2. Some agent `working`.
+3. Some agent today in `done`, `failed` or `stopped`.
+4. No agents.
+
+A higher level goes higher in the building. Floors with the same level keep the order of the configuration, so polling
+does not reorder them while nothing changes.
+
+### Parts of the building
+
+From top to bottom:
+
+- **Roof**: a parapet with `building-roof.svg` (water tank, air conditioning and an antenna whose light blinks).
+- **Storeys**: one per floor. Its blackboard on top; below, the landing with `building-elevator.svg`, the boss's office
+  and the rooms, as in phase 1. A concrete slab separates each storey from the next. On a phone the elevator is not
+  drawn: it is decoration, and the width goes to the desks.
+- **Ground floor**: the lobby, with `building-lobby.svg` (glass entrance and reception with the porter).
+- **Street**: a strip of pavement.
+
+The outer walls are the facade color on both sides. On a phone the facade gets thinner, but it stays. Everything is
+in `design/preview/building.html`.
+
+### The building in the dark
+
+With the PC `offline` or `waking`, the whole building is dark:
+
+- The storeys of the last known floors show only a plaque with their name and `office-night.svg`. Before the first snapshot there
+  are none, so three storeys without plaques are drawn.
+- The lobby uses `building-lobby-night.svg` (the porter asleep), with the phase 1 notice and the Wake button next to it.
+
+### web
+
+- **OfficeStore**: a `computed` `building` returns the floors in activity order, each one with its rooms, its count and its
+  level. `selectedFloorId` only marks the elevator button that was pressed last.
+- **Elevator**: the header buttons scroll to the floor with `scrollIntoView({ behavior: 'instant' })` (no smooth movement).
+- Vitest tests: each activity level, a tie keeping the configuration order, a floor moving up when an agent becomes
+  `blocked`, the count of each floor, and the dark building without floors.
+
 ## PR breakdown
 
-At most 400 lines each, tests included, in this order.
+At most 400 lines each, tests included. Order: 1b-1 to 1b-5, then the building (1b-8 to 1b-10), then 1b-6 and 1b-7.
 
 | No. | Part | What it includes | Who |
 | --- | --- | --- | --- |
@@ -165,6 +221,9 @@ At most 400 lines each, tests included, in this order.
 | 1b-5 | agent-server | Reading `status.json`, `reviews` in the snapshot | DeepSeek |
 | 1b-6 | web | Store `reviews`, DeepSeek look on the desks | DeepSeek |
 | 1b-7 | web | Review board on the floor | DeepSeek |
+| 1b-8 | design | Building sprites, tokens, theme and `preview/building.html` | Opus |
+| 1b-9 | web | Store: `building` in activity order, with its tests | DeepSeek |
+| 1b-10 | web | Building view: roof, storeys, lobby, dark building and elevator buttons | DeepSeek |
 
 ## Installation
 
