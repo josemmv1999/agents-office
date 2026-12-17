@@ -341,6 +341,25 @@ $outline: 0 0 0 0.125rem var(--ao-outline);
     }
 }
 
+// Figura de DeepSeek: mismo sprite, con su camisa y su corbata.
+.ao-look--deepseek {
+    --agent-shirt: var(--ao-deepseek-shirt);
+    --agent-tie: var(--ao-deepseek-tie);
+}
+
+// Pizarra de revisiones: un revisor por PR, con la rama, la ronda y la fase debajo.
+.ao-review {
+    width: 7.5rem;
+    text-align: center;
+    color: var(--ao-ink);
+}
+
+.ao-review__branch {
+    font-family: "Silkscreen", monospace;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
 // Animaciones de los sprites. Siempre steps(): nada suave.
 .ao-blink {
     animation: ao-blink 1.2s steps(1) infinite;

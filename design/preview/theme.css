@@ -32,6 +32,8 @@
     --ao-lobby-tile: #d9d2c0;
     --ao-lobby-tile-alt: #c7bfab;
     --ao-street: #4c4e52;
+    --ao-deepseek-shirt: #2f6f73;
+    --ao-deepseek-tie: #1e3a3c;
     --ao-working: #3a6fd8;
     --ao-working-ink: #2b5797;
     --ao-blocked: #e3b437;
@@ -367,6 +369,23 @@
         display: none;
     }
 }
+.ao-look--deepseek {
+    --agent-shirt: var(--ao-deepseek-shirt);
+    --agent-tie: var(--ao-deepseek-tie);
+}
+
+.ao-review {
+    width: 7.5rem;
+    text-align: center;
+    color: var(--ao-ink);
+}
+
+.ao-review__branch {
+    font-family: "Silkscreen", monospace;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
 .ao-blink {
     animation: ao-blink 1.2s steps(1) infinite;
 }
