@@ -8,6 +8,20 @@ import { exhaustMap, of, pipe, switchMap, tap, timer, timeout } from 'rxjs';
 export const POLL_INTERVAL_MS = 3000;
 export const REQUEST_TIMEOUT_MS = 20_000;
 export const WAKE_TIMEOUT_MS = 10_000;
+export type FloorActivity = 'blocked' | 'working' | 'today' | 'empty';
+export const FLOOR_ACTIVITIES: readonly FloorActivity[] = ['blocked', 'working', 'today', 'empty'];
+export function floorActivity(agents: readonly Agent[]): FloorActivity {
+  if (agents.some((agent) => agent.state === 'blocked')) {
+    return 'blocked';
+  }
+  if (agents.some((agent) => agent.state === 'working')) {
+    return 'working';
+  }
+  if (agents.length > 0) {
+    return 'today';
+  }
+  return 'empty';
+}
 type OfficeError = 'loading' | 'waking' | null;
 type FloorSource = { floors: Floor[]; selectedFloorId: string | null };
 interface OfficeState {
@@ -78,6 +92,29 @@ export const OfficeStore = signalStore(
         return { department, agents, startIndex };
       });
     });
+    const building = computed(() => {
+      const byRoom = agentsByRoom();
+      return store
+        .floors()
+        .map((floor) => {
+          let index = 0;
+          const rooms = floor.departments.map((department) => {
+            const agents = byRoom[department.id] ?? [];
+            const startIndex = index;
+            index += agents.length;
+            return { department, agents, startIndex };
+          });
+          const agents = rooms.flatMap((room) => room.agents);
+          const counts = agents.reduce<Record<AgentState, number>>(
+            (result, agent) => ({ ...result, [agent.state]: result[agent.state] + 1 }),
+            { working: 0, blocked: 0, done: 0, failed: 0, stopped: 0 },
+          );
+          return { floor, activity: floorActivity(agents), counts, rooms };
+        })
+        .sort(
+          (a, b) => FLOOR_ACTIVITIES.indexOf(a.activity) - FLOOR_ACTIVITIES.indexOf(b.activity),
+        );
+    });
     const wakeButtonState = computed<'normal' | 'loading' | 'disabled'>(() => {
       if (store.isWaking()) {
         return 'loading';
@@ -94,7 +131,7 @@ export const OfficeStore = signalStore(
       return store.pcStatus() === 'waking' ? 'waking' : 'sleeping';
     });
     return {
-      selectedFloor, agentsByRoom, floorStateCounts, floorRooms,
+      selectedFloor, agentsByRoom, floorStateCounts, floorRooms, building,
       wakeButtonState, wakeLabel, wakeNotice,
     };
   }),

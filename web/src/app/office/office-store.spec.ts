@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import type { Agent, Floor, OfficeSnapshot } from '@agent-office/shared';
+import type { Agent, AgentState, Floor, OfficeSnapshot } from '@agent-office/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   OfficeStore,
@@ -30,6 +30,13 @@ const groupedAgents: Agent[] = [
 const groupedSnapshot: OfficeSnapshot = {
   floors: [groupedFloor, otherFloor], agents: groupedAgents, reviews: [], updatedAt: 20,
 };
+const activityFloorA: Floor = { id: 'floor-a', name: 'A', departments: [{ id: 'room-a', name: 'A' }] };
+const activityFloorB: Floor = { id: 'floor-b', name: 'B', departments: [{ id: 'room-b', name: 'B' }] };
+function agentIn(departmentId: string, state: AgentState, id = departmentId): Agent {
+  return {
+    id, name: id, departmentId, engine: 'claude', state, waitingFor: null, startedAt: 10,
+  };
+}
 describe('OfficeStore', () => {
   let store: InstanceType<typeof OfficeStore>;
   let http: HttpTestingController;
@@ -158,6 +165,120 @@ describe('OfficeStore', () => {
       failed: 0,
       stopped: 0,
     });
+  });
+  it('marks a floor as blocked when one of its agents is blocked', () => {
+    flushOnlinePoll({
+      floors: [activityFloorA],
+      agents: [agentIn('room-a', 'working', 'a-working'), agentIn('room-a', 'blocked', 'a-blocked')],
+      reviews: [],
+      updatedAt: 20,
+    });
+    expect(store.building()[0].activity).toBe('blocked');
+  });
+  it('marks a floor as working when one of its agents is working and none is blocked', () => {
+    flushOnlinePoll({
+      floors: [activityFloorA], agents: [agentIn('room-a', 'working')], reviews: [], updatedAt: 20,
+    });
+    expect(store.building()[0].activity).toBe('working');
+  });
+  it('marks a floor as today when its agents are done, failed or stopped', () => {
+    flushOnlinePoll({
+      floors: [activityFloorA],
+      agents: [
+        agentIn('room-a', 'done', 'a-done'),
+        agentIn('room-a', 'failed', 'a-failed'),
+        agentIn('room-a', 'stopped', 'a-stopped'),
+      ],
+      reviews: [],
+      updatedAt: 20,
+    });
+    expect(store.building()[0].activity).toBe('today');
+  });
+  it('marks a floor as empty when it has no agents', () => {
+    flushOnlinePoll({ floors: [activityFloorA], agents: [], reviews: [], updatedAt: 20 });
+    expect(store.building()[0].activity).toBe('empty');
+  });
+  it('puts a blocked floor above a working floor that comes earlier in the configuration', () => {
+    flushOnlinePoll({
+      floors: [activityFloorA, activityFloorB],
+      agents: [agentIn('room-a', 'working'), agentIn('room-b', 'blocked')],
+      reviews: [],
+      updatedAt: 20,
+    });
+    expect(store.building().map((item) => item.floor.id)).toEqual(['floor-b', 'floor-a']);
+  });
+  it('keeps the configuration order between floors with the same activity', () => {
+    flushOnlinePoll({
+      floors: [activityFloorB, activityFloorA],
+      agents: [agentIn('room-a', 'working'), agentIn('room-b', 'working')],
+      reviews: [],
+      updatedAt: 20,
+    });
+    expect(store.building().map((item) => item.floor.id)).toEqual(['floor-b', 'floor-a']);
+  });
+  it('moves a floor up after a poll where one of its agents becomes blocked', () => {
+    flushOnlinePoll({
+      floors: [activityFloorA, activityFloorB],
+      agents: [agentIn('room-a', 'working'), agentIn('room-b', 'working')],
+      reviews: [],
+      updatedAt: 20,
+    });
+    expect(store.building().map((item) => item.floor.id)).toEqual(['floor-a', 'floor-b']);
+    vi.advanceTimersByTime(POLL_INTERVAL_MS);
+    http.expectOne('/api/pc/status').flush({ status: 'online' });
+    http.expectOne('/api/office').flush({
+      floors: [activityFloorA, activityFloorB],
+      agents: [agentIn('room-a', 'working'), agentIn('room-b', 'blocked')],
+      reviews: [],
+      updatedAt: 30,
+    });
+    expect(store.building().map((item) => item.floor.id)).toEqual(['floor-b', 'floor-a']);
+  });
+  it('counts only the agents of each floor', () => {
+    flushOnlinePoll({
+      floors: [activityFloorA, activityFloorB],
+      agents: [
+        agentIn('room-a', 'done', 'a-done'),
+        agentIn('room-a', 'failed', 'a-failed'),
+        agentIn('room-b', 'done', 'b-done'),
+        agentIn('orphan', 'working', 'orphan-agent'),
+      ],
+      reviews: [],
+      updatedAt: 20,
+    });
+    const [first, second] = store.building();
+    expect(first.floor.id).toBe('floor-a');
+    expect(first.counts).toEqual({ working: 0, blocked: 0, done: 1, failed: 1, stopped: 0 });
+    expect(second.counts).toEqual({ working: 0, blocked: 0, done: 1, failed: 0, stopped: 0 });
+  });
+  it('groups the rooms of each floor with consecutive start indexes', () => {
+    flushOnlinePoll(groupedSnapshot);
+    const floorItem = store.building().find((item) => item.floor.id === groupedFloor.id);
+    expect(floorItem?.rooms).toEqual([
+      { department: groupedFloor.departments[0], agents: groupedAgents.slice(0, 2), startIndex: 0 },
+      { department: groupedFloor.departments[1], agents: [groupedAgents[2]], startIndex: 2 },
+    ]);
+  });
+  it('restarts startIndex at 0 on the second floor', () => {
+    flushOnlinePoll({
+      floors: [activityFloorA, activityFloorB],
+      agents: [
+        agentIn('room-a', 'done', 'a-1'),
+        agentIn('room-a', 'done', 'a-2'),
+        agentIn('room-b', 'done', 'b-1'),
+      ],
+      reviews: [],
+      updatedAt: 20,
+    });
+    const building = store.building();
+    expect(building[0].rooms[0].startIndex).toBe(0);
+    expect(building[1].rooms[0].startIndex).toBe(0);
+  });
+  it('has an empty building after an offline poll before the first snapshot', () => {
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/pc/status').flush({ status: 'offline' });
+    expect(store.pcStatus()).toBe('offline');
+    expect(store.building()).toEqual([]);
   });
   it('wakes the PC and sets pcStatus to waking', () => {
     store.wakePc();
