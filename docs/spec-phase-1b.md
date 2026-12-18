@@ -210,7 +210,7 @@ With the PC `offline` or `waking`, the whole building is dark:
 
 ## PR breakdown
 
-At most 400 lines each, tests included. Order: 1b-1 to 1b-5, then the building (1b-8 to 1b-10), then 1b-6 and 1b-7.
+At most 400 lines each, tests included. Order: 1b-1 to 1b-5, then the building (1b-8 to 1b-11), then 1b-6 and 1b-7.
 
 | No. | Part | What it includes | Who |
 | --- | --- | --- | --- |
@@ -223,7 +223,8 @@ At most 400 lines each, tests included. Order: 1b-1 to 1b-5, then the building (
 | 1b-7 | web | Review board on the floor | DeepSeek |
 | 1b-8 | design | Building sprites, tokens, theme and `preview/building.html` | Opus |
 | 1b-9 | web | Store: `building` in activity order, with its tests | DeepSeek |
-| 1b-10 | web | Building view: roof, storeys, lobby, dark building and elevator buttons | DeepSeek |
+| 1b-10 | web | Building by day: roof, storeys, lobby and elevator buttons | DeepSeek |
+| 1b-11 | web | Building in the dark: plaques, `office-night.svg` per storey, lobby at night with the wake notice | DeepSeek |
 
 ## Installation
 
