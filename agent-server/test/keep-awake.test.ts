@@ -1,4 +1,4 @@
-import type { Agent } from '@agent-office/shared';
+import type { Agent, Review } from '@agent-office/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createKeepAwake, type KeepAwakeProcess } from '../src/keep-awake.ts';
 
@@ -57,6 +57,18 @@ function agent(state: Agent['state']): Agent {
   return { id: 'a', name: null, departmentId: 'web', engine: 'claude', state, waitingFor: null, startedAt: 1 };
 }
 
+function review(phase: Review['phase']): Review {
+  return {
+    id: 'web:feat/review',
+    departmentId: 'web',
+    branch: 'feat/review',
+    round: 1,
+    maxRounds: 3,
+    phase,
+    updatedAt: 1,
+  };
+}
+
 function setup() {
   const processes: FakeProcess[] = [];
   const logs: string[] = [];
@@ -106,6 +118,24 @@ describe('createKeepAwake', () => {
     const { keepAwake, processes } = setup();
     keepAwake.update([{ ...agent('working'), engine: 'opencode' }]);
     expect(processes).toHaveLength(1);
+  });
+
+  it('starts one child for a review in checks', () => {
+    const { keepAwake, processes } = setup();
+    keepAwake.update([], [review('checks')]);
+    expect(processes).toHaveLength(1);
+  });
+
+  it('starts one child for a review in reviewing', () => {
+    const { keepAwake, processes } = setup();
+    keepAwake.update([], [review('reviewing')]);
+    expect(processes).toHaveLength(1);
+  });
+
+  it('does not start a child for a review in fixing', () => {
+    const { keepAwake, processes } = setup();
+    keepAwake.update([], [review('fixing')]);
+    expect(processes).toHaveLength(0);
   });
 
   it('closes stdin when no agent is working and does not log it', () => {

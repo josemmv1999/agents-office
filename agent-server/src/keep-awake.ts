@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process';
-import type { Agent } from '@agent-office/shared';
+import type { Agent, Review, ReviewPhase } from '@agent-office/shared';
 
 const READY_TIMEOUT_MS = 10_000;
+const AWAKE_REVIEW_PHASES: readonly ReviewPhase[] = ['checks', 'reviewing'];
 const KEEP_AWAKE_SCRIPT = [
   `$ErrorActionPreference = 'Stop';`,
   `Add-Type -Namespace AgentOffice -Name Power -MemberDefinition`,
@@ -22,7 +23,7 @@ export interface KeepAwakeProcess {
   kill(): void;
 }
 export interface KeepAwake {
-  update(agents: readonly Agent[]): void;
+  update(agents: readonly Agent[], reviews?: readonly Review[]): void;
 }
 export interface KeepAwakeOptions {
   platform?: NodeJS.Platform;
@@ -99,8 +100,11 @@ export function createKeepAwake(options: KeepAwakeOptions = {}): KeepAwake {
     clearTimer(active);
     active.process.stdin.end();
   }
-  function update(agents: readonly Agent[]): void {
-    if (agents.some((agent) => agent.state === 'working')) {
+  function update(agents: readonly Agent[], reviews: readonly Review[] = []): void {
+    const isWorking =
+      agents.some((agent) => agent.state === 'working') ||
+      reviews.some((review) => AWAKE_REVIEW_PHASES.includes(review.phase));
+    if (isWorking) {
       if (active === null) start();
     } else stop();
   }

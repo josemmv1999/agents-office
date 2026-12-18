@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import type { Agent } from '@agent-office/shared';
+import type { Agent, Review } from '@agent-office/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FloorConfig } from '../src/config.ts';
 import { createOfficeService } from '../src/office.ts';
@@ -25,6 +25,15 @@ const opencodeWorking: OpenCodeResult = {
   sessions: [opencodeSession],
   runningIds: ['ses_oc1'],
   permissionIds: [],
+};
+const review: Review = {
+  id: 'web:feat/review',
+  departmentId: 'web',
+  branch: 'feat/review',
+  round: 1,
+  maxRounds: 3,
+  phase: 'reviewing',
+  updatedAt: 40,
 };
 
 afterEach(() => vi.restoreAllMocks());
@@ -249,5 +258,71 @@ describe('createOfficeService', () => {
         },
       ],
     ]);
+  });
+
+  it('includes reviews from the status reader in the snapshot', async () => {
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: async () => raw,
+      readReviews: async () => [review],
+    });
+    expect((await service.getSnapshot()).reviews).toEqual([review]);
+  });
+
+  it('passes the reviews to keep-awake', async () => {
+    const updates: (readonly Review[])[] = [];
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake: { update: (_agents, reviews = []) => updates.push(reviews) },
+      runCli: async () => '[]',
+      readReviews: async () => [review],
+    });
+    await service.getSnapshot();
+    expect(updates).toEqual([[review]]);
+  });
+
+  it('logs a review read failure without its text and keeps the agents', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const failure = Object.assign(new Error('C:\\secret\\.opencode'), { code: 'EACCES' });
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: async () => raw,
+      readReviews: () => Promise.reject(failure),
+    });
+    const snapshot = await service.getSnapshot();
+    expect(snapshot.reviews).toEqual([]);
+    expect(snapshot.agents.map((agent) => agent.id)).toEqual(['a']);
+    expect(log).toHaveBeenCalledWith('Review read failed: EACCES');
+  });
+
+  it('starts reading reviews before the CLI answers', async () => {
+    const started: string[] = [];
+    let resolveCli: (value: string) => void = () => {};
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: () => {
+        started.push('claude');
+        return new Promise<string>((resolve) => { resolveCli = resolve; });
+      },
+      readReviews: async () => {
+        started.push('reviews');
+        return [];
+      },
+    });
+    const pending = service.getSnapshot();
+    expect(started).toEqual(['claude', 'reviews']);
+    resolveCli(raw);
+    await pending;
   });
 });

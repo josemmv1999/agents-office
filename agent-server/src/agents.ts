@@ -3,6 +3,7 @@ import type { Agent, AgentState, Floor } from '@agent-office/shared';
 import type { DepartmentConfig, FloorConfig } from './config.ts';
 import { isRecord } from './guards.ts';
 import type { OpenCodeOutcome, OpenCodeResult, OpenCodeSession } from './opencode.ts';
+import { startOfLocalDay } from './time.ts';
 
 export interface ParsedAgent {
   id: string;
@@ -86,10 +87,6 @@ const OUTCOME_STATES: Record<OpenCodeOutcome, AgentState> = {
   failed: 'failed',
   interrupted: 'stopped',
 };
-function startOfLocalDay(now: number): number {
-  const date = new Date(now);
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-}
 function openCodeState(
   session: OpenCodeSession,
   isRunning: boolean,
