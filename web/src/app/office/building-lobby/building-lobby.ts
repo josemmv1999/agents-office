@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
@@ -7,4 +7,6 @@ import { TranslatePipe } from '@ngx-translate/core';
   templateUrl: './building-lobby.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BuildingLobby {}
+export class BuildingLobby {
+  readonly isNight = input.required<boolean>();
+}

@@ -6,6 +6,7 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 import { TRANSLATIONS } from './i18n';
+import { POLL_INTERVAL_MS } from './office/office-store';
 
 const floorA: Floor = {
   id: 'floor-a', name: 'OpoPlanner', departments: [{ id: 'room-a', name: 'Sala A' }],
@@ -57,6 +58,15 @@ describe('App', () => {
     http.expectOne('/api/office').flush(snapshot);
     fixture.detectChanges();
     return fixture;
+  }
+
+  function renderOffline(): HTMLElement {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/pc/status').flush({ status: 'offline' });
+    fixture.detectChanges();
+    return fixture.nativeElement;
   }
 
   it('creates the app', () => {
@@ -130,15 +140,59 @@ describe('App', () => {
     expect(root.querySelector('.ao-building__street')).not.toBeNull();
   });
 
-  it('shows the dark office and no building when the PC is offline', () => {
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    vi.advanceTimersByTime(0);
+  it('draws the building at night when the PC is offline', () => {
+    const root = renderOffline();
+    const building = root.querySelector('.ao-building');
+    expect(building?.classList.contains('ao-building--night')).toBe(true);
+    expect(building?.classList.contains('ao-scene--night')).toBe(true);
+    expect(root.querySelector('.ao-building__roof app-building-roof svg')).not.toBeNull();
+    expect(root.querySelector('app-storey')).toBeNull();
+    expect(root.querySelector('.ao-whiteboard')).toBeNull();
+    expect(root.querySelector('header nav')).toBeNull();
+  });
+
+  it('shows one plaque with the name of each known floor in the dark', () => {
+    const fixture = renderOnline(orderedSnapshot);
+    vi.advanceTimersByTime(POLL_INTERVAL_MS);
     http.expectOne('/api/pc/status').flush({ status: 'offline' });
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('.ao-building')).toBeNull();
-    expect(root.querySelector('.ao-night')).not.toBeNull();
-    expect(root.querySelector('.ao-paper--notice')).not.toBeNull();
+    const plaques = Array.from(root.querySelectorAll('.ao-plaque')).map((p) => p.textContent?.trim());
+    expect(plaques).toEqual(['OpoPlanner', 'Agents Office']);
+    expect(root.querySelectorAll('.ao-storey app-office-night').length).toBe(2);
+    expect(root.querySelector('app-storey')).toBeNull();
+  });
+
+  it('draws three storeys without plaques before the first snapshot', () => {
+    const root = renderOffline();
+    expect(root.querySelectorAll('.ao-building__body .ao-storey').length).toBe(3);
+    expect(root.querySelectorAll('.ao-storey app-office-night').length).toBe(3);
+    expect(root.querySelectorAll('.ao-plaque').length).toBe(0);
+  });
+
+  it('draws the night lobby and the Wake button in the dark', () => {
+    const root = renderOffline();
+    const lobby = root.querySelector('.ao-lobby');
+    const nightLobby = lobby?.querySelector('app-building-lobby svg');
+    expect(nightLobby?.getAttribute('aria-label')).toBe('Portería a oscuras con el portero dormido');
+    expect(lobby?.querySelector('.ao-paper--notice')?.textContent).toContain('El PC está dormido');
+    expect(lobby?.querySelector('button')?.textContent?.trim()).toBe('Despertar el PC');
+    expect(lobby?.querySelector('.ao-live')?.getAttribute('aria-live')).toBe('polite');
+    expect(root.querySelector('svg[aria-label="Portería con el portero despierto"]')).toBeNull();
+  });
+
+  it('draws the day building with no night lobby when the PC is online', () => {
+    const root: HTMLElement = renderOnline(orderedSnapshot).nativeElement;
+    const building = root.querySelector('.ao-building');
+    expect(building?.classList.contains('ao-building--night')).toBe(false);
+    expect(building?.classList.contains('ao-scene--night')).toBe(false);
+    expect(root.querySelectorAll('app-storey').length).toBe(2);
+    expect(root.querySelector('app-office-night')).toBeNull();
+    expect(root.querySelectorAll('.ao-plaque').length).toBe(0);
+    expect(root.querySelector('.ao-paper--notice')).toBeNull();
+    const dayLobby = root.querySelector('app-building-lobby svg');
+    expect(dayLobby?.getAttribute('aria-label')).toBe('Portería con el portero despierto');
+    expect(root.querySelector('svg[aria-label="Portería a oscuras con el portero dormido"]')).toBeNull();
+    expect(root.querySelector('.ao-live')?.childElementCount).toBe(0);
   });
 });
