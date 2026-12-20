@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import type { Agent, AgentState, Floor, OfficeSnapshot } from '@agent-office/shared';
+import type { Agent, AgentState, Floor, OfficeSnapshot, Review } from '@agent-office/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   OfficeStore,
@@ -37,6 +37,17 @@ function agentIn(departmentId: string, state: AgentState, id = departmentId): Ag
     id, name: id, departmentId, engine: 'claude', state, waitingFor: null, startedAt: 10,
   };
 }
+function reviewIn(departmentId: string, id = departmentId): Review {
+  return {
+    id,
+    departmentId,
+    branch: 'feat/web/31-deepseek-look',
+    round: 1,
+    maxRounds: 3,
+    phase: 'reviewing',
+    updatedAt: 20,
+  };
+}
 describe('OfficeStore', () => {
   let store: InstanceType<typeof OfficeStore>;
   let http: HttpTestingController;
@@ -62,6 +73,7 @@ describe('OfficeStore', () => {
   it('starts with the initial state', () => {
     expect(store.floors()).toEqual([]);
     expect(store.agents()).toEqual([]);
+    expect(store.reviews()).toEqual([]);
     expect(store.selectedFloorId()).toBeNull();
     expect(store.pcStatus()).toBe('unknown');
     expect(store.updatedAt()).toBeNull();
@@ -284,6 +296,53 @@ describe('OfficeStore', () => {
     const building = store.building();
     expect(building[0].rooms[0].startIndex).toBe(0);
     expect(building[1].rooms[0].startIndex).toBe(0);
+  });
+  it('takes the reviews of the snapshot', () => {
+    const reviews = [reviewIn('room', 'review-1'), reviewIn('room', 'review-2')];
+    flushOnlinePoll({ floors: [floor], agents: [agent], reviews, updatedAt: 20 });
+    expect(store.reviews()).toEqual(reviews);
+  });
+  it('carries only its own reviews on each floor', () => {
+    const reviewA = reviewIn('room-a', 'review-a');
+    const reviewB = reviewIn('room-b', 'review-b');
+    flushOnlinePoll({
+      floors: [activityFloorA, activityFloorB],
+      agents: [],
+      reviews: [reviewA, reviewB],
+      updatedAt: 20,
+    });
+    const floorA = store.building().find((item) => item.floor.id === activityFloorA.id);
+    const floorB = store.building().find((item) => item.floor.id === activityFloorB.id);
+    expect(floorA?.reviews).toEqual([reviewA]);
+    expect(floorB?.reviews).toEqual([reviewB]);
+  });
+  it('has an empty review list on a floor without reviews', () => {
+    flushOnlinePoll({
+      floors: [activityFloorA, activityFloorB],
+      agents: [],
+      reviews: [reviewIn('room-a')],
+      updatedAt: 20,
+    });
+    const floorB = store.building().find((item) => item.floor.id === activityFloorB.id);
+    expect(floorB?.reviews).toEqual([]);
+  });
+  it('leaves a review of an unknown department on no floor', () => {
+    flushOnlinePoll({
+      floors: [activityFloorA, activityFloorB],
+      agents: [],
+      reviews: [reviewIn('orphan')],
+      updatedAt: 20,
+    });
+    expect(store.building().every((item) => item.reviews.length === 0)).toBe(true);
+  });
+  it('keeps a floor without agents empty when it has a review', () => {
+    flushOnlinePoll({
+      floors: [activityFloorA],
+      agents: [],
+      reviews: [reviewIn('room-a')],
+      updatedAt: 20,
+    });
+    expect(store.building()[0].activity).toBe('empty');
   });
   it('has an empty building after an offline poll before the first snapshot', () => {
     vi.advanceTimersByTime(0);

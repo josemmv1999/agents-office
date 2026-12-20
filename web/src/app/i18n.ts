@@ -20,7 +20,7 @@ export const TRANSLATIONS = {
         state: 'jefe de planta · libre',
         aria: 'Jefe de planta en su despacho acristalado, libre',
       },
-      deskAria: '{{name}}, {{state}}',
+      deskAria: '{{name}}, {{engine}}, {{state}}',
       pc: {
         on: 'PC encendido',
         off: 'PC dormido',
@@ -46,6 +46,10 @@ export const TRANSLATIONS = {
         wakingButton: 'Despertando',
         note: 'Lo envía la Raspberry por cable. Probado desde suspensión; desde apagado, todavía no.',
       },
+    },
+    engine: {
+      claude: 'Claude',
+      opencode: 'DeepSeek',
     },
     state: {
       working: 'trabajando',

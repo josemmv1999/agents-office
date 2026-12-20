@@ -1,10 +1,11 @@
-<div class="ao-desk d-flex flex-column" role="img"
+<div class="ao-desk d-flex flex-column" [class.ao-look--deepseek]="isDeepSeek()" role="img"
   [attr.aria-label]="'office.deskAria' | translate: {
-    name: name(), state: (('state.' + agent().state) | translate) }">
+    name: name(), engine: (('engine.' + agent().engine) | translate),
+    state: (('state.' + agent().state) | translate) }">
   <svg class="ao-sprite" viewBox="0 0 24 26" width="120" height="130"
       shape-rendering="crispEdges" aria-hidden="true" [style.--agent-hair]="look().hair"
-      [style.--agent-skin]="look().skin" [style.--agent-shirt]="look().shirt"
-      [style.--agent-tie]="look().tie">
+      [style.--agent-skin]="look().skin" [style.--agent-shirt]="shirt()"
+      [style.--agent-tie]="tie()">
     @switch (decoration()) {
       @case (0) {
         <rect x="16" y="2" width="6" height="5" fill="#B88A4E"/><rect x="17" y="3" width="4" height="3" fill="#F7F4EC"/>
