@@ -1,6 +1,6 @@
 # agent-office · Phase 1b specification
 
-16/12/2026 · Draft. Phase 1 (`docs/spec-phase-1.md`) still applies; this file only adds to it.
+16/12/2026 · Draft. Phase 1 (`docs/spec-phase-1.md`) still applies; where the two disagree, this file wins.
 
 ## Goal and scope
 

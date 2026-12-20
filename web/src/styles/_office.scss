@@ -1,5 +1,4 @@
 .ao-office { width: 100%; max-width: 75rem; margin: 0 auto; container-type: inline-size; }
-.ao-floor { background: var(--ao-carpet); box-shadow: 0 0 0 0.125rem var(--ao-outline); }
 app-storey, app-office-night { display: block; }
 app-office-night { width: 100%; }
 app-boss-office, app-room { display: flex; flex-direction: column; flex: 1 1 auto; }
@@ -18,6 +17,3 @@ app-boss-office { flex-basis: 15.625rem; }
 }
 .ao-paper--notice { width: 100%; max-width: 32.5rem; }
 .ao-paper__note { font-size: 1.125rem; color: var(--ao-stopped-ink); }
-.ao-lobby .ao-live { flex: 1 1 14rem; max-width: 32.5rem; }
-.ao-lobby:has(.ao-live:empty) { gap: 0; }
-.ao-lobby .ao-live:empty { flex: 0 0 0; max-width: none; }

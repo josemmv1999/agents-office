@@ -1,4 +1,4 @@
-import { computed, inject, linkedSignal } from '@angular/core';
+import { computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import type {
   Agent, AgentState, Department, Floor, OfficeSnapshot, PcStatus, PcStatusResponse,
@@ -31,7 +31,6 @@ export function floorActivity(agents: readonly Agent[]): FloorActivity {
   return 'empty';
 }
 type OfficeError = 'loading' | 'waking' | null;
-type FloorSource = { floors: Floor[]; selectedFloorId: string | null };
 interface OfficeState {
   floors: Floor[];
   agents: Agent[];
@@ -69,37 +68,12 @@ export const OfficeStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
   withComputed((store) => {
-    const selectedFloor = linkedSignal<FloorSource, Floor | null>({
-      source: () => ({ floors: store.floors(), selectedFloorId: store.selectedFloorId() }),
-      computation: ({ floors, selectedFloorId }) =>
-        floors.find((floor) => floor.id === selectedFloorId) ?? floors[0] ?? null,
-    });
     const agentsByRoom = computed(() =>
       store.agents().reduce<Record<string, Agent[]>>((rooms, agent) => {
         const roomAgents = rooms[agent.departmentId] ?? [];
         return { ...rooms, [agent.departmentId]: [...roomAgents, agent] };
       }, {}),
     );
-    const floorStateCounts = computed(() => {
-      const roomIds = new Set(selectedFloor()?.departments.map((room) => room.id) ?? []);
-      return store
-        .agents()
-        .filter((agent) => roomIds.has(agent.departmentId))
-        .reduce<Record<AgentState, number>>(
-          (counts, agent) => ({ ...counts, [agent.state]: counts[agent.state] + 1 }),
-          { working: 0, blocked: 0, done: 0, failed: 0, stopped: 0 },
-        );
-    });
-    const floorRooms = computed(() => {
-      const byRoom = agentsByRoom();
-      let index = 0;
-      return (selectedFloor()?.departments ?? []).map((department) => {
-        const agents = byRoom[department.id] ?? [];
-        const startIndex = index;
-        index += agents.length;
-        return { department, agents, startIndex };
-      });
-    });
     const building = computed<BuildingFloor[]>(() => {
       const byRoom = agentsByRoom();
       return store
@@ -143,8 +117,7 @@ export const OfficeStore = signalStore(
       return store.pcStatus() === 'waking' ? 'waking' : 'sleeping';
     });
     return {
-      selectedFloor, agentsByRoom, floorStateCounts, floorRooms, building, darkStoreys,
-      wakeButtonState, wakeLabel, wakeNotice,
+      agentsByRoom, building, darkStoreys, wakeButtonState, wakeLabel, wakeNotice,
     };
   }),
   withMethods((store, http = inject(HttpClient)) => ({
