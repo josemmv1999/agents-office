@@ -1,7 +1,7 @@
 import { computed, inject, linkedSignal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import type {
-  Agent, AgentState, Department, Floor, OfficeSnapshot, PcStatus, PcStatusResponse,
+  Agent, AgentState, Department, Floor, OfficeSnapshot, PcStatus, PcStatusResponse, Review,
 } from '@agent-office/shared';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -16,6 +16,7 @@ export interface BuildingFloor {
   activity: FloorActivity;
   counts: Record<AgentState, number>;
   rooms: { department: Department; agents: Agent[]; startIndex: number }[];
+  reviews: Review[];
 }
 export const FLOOR_ACTIVITIES: readonly FloorActivity[] = ['blocked', 'working', 'today', 'empty'];
 export function floorActivity(agents: readonly Agent[]): FloorActivity {
@@ -35,6 +36,7 @@ type FloorSource = { floors: Floor[]; selectedFloorId: string | null };
 interface OfficeState {
   floors: Floor[];
   agents: Agent[];
+  reviews: Review[];
   selectedFloorId: string | null;
   pcStatus: PcStatus;
   updatedAt: number | null;
@@ -57,6 +59,7 @@ function keepLoading(error: OfficeError): OfficeError {
 const initialState: OfficeState = {
   floors: [],
   agents: [],
+  reviews: [],
   selectedFloorId: null,
   pcStatus: 'unknown',
   updatedAt: null,
@@ -117,7 +120,9 @@ export const OfficeStore = signalStore(
             (result, agent) => ({ ...result, [agent.state]: result[agent.state] + 1 }),
             { working: 0, blocked: 0, done: 0, failed: 0, stopped: 0 },
           );
-          return { floor, activity: floorActivity(agents), counts, rooms };
+          const roomIds = new Set(floor.departments.map((department) => department.id));
+          const reviews = store.reviews().filter((review) => roomIds.has(review.departmentId));
+          return { floor, activity: floorActivity(agents), counts, rooms, reviews };
         })
         .sort(
           (a, b) => FLOOR_ACTIVITIES.indexOf(a.activity) - FLOOR_ACTIVITIES.indexOf(b.activity),
@@ -170,7 +175,8 @@ export const OfficeStore = signalStore(
                     patchState(store, { isLoadingOffice: false, error: clearLoading(store.error()) });
                     if (snapshot !== null) {
                       patchState(store, {
-                        floors: snapshot.floors, agents: snapshot.agents, updatedAt: snapshot.updatedAt,
+                        floors: snapshot.floors, agents: snapshot.agents, reviews: snapshot.reviews,
+                        updatedAt: snapshot.updatedAt,
                       });
                     }
                   },
