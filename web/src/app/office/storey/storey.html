@@ -16,6 +16,9 @@
   <div class="ao-storey__landing">
     <app-building-elevator />
   </div>
+  <div class="ao-storey__reviews">
+    <app-review-board [reviews]="storey().reviews" />
+  </div>
   <app-boss-office />
   @for (room of storey().rooms; track room.department.id) {
     <app-room [department]="room.department" [agents]="room.agents" [startIndex]="room.startIndex" />

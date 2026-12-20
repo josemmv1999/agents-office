@@ -57,5 +57,16 @@ export const TRANSLATIONS = {
       failed: 'falló',
       stopped: 'parado',
     },
+    review: {
+      round: 'ronda {{round}} de {{maxRounds}}',
+      empty: 'sin revisiones',
+      phase: {
+        checks: 'pasando tests',
+        reviewing: 'revisando',
+        fixing: 'corrigiendo',
+        approved: 'aprobada',
+        stopped: 'parada',
+      },
+    },
   },
 };

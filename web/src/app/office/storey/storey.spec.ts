@@ -1,0 +1,50 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import type { Floor } from '@agent-office/shared';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { TRANSLATIONS } from '../../i18n';
+import type { BuildingFloor } from '../office-store';
+import { Storey } from './storey';
+
+const floor: Floor = { id: 'floor', name: 'Floor', departments: [{ id: 'room', name: 'Room' }] };
+const storey: BuildingFloor = {
+  floor,
+  activity: 'empty',
+  counts: { working: 0, blocked: 0, done: 0, failed: 0, stopped: 0 },
+  rooms: [{ department: floor.departments[0], agents: [], startIndex: 0 }],
+  reviews: [],
+};
+
+describe('Storey', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [Storey],
+      providers: [provideTranslateService({ lang: 'es' })],
+    });
+    TestBed.inject(TranslateService).setTranslation('es', TRANSLATIONS.es);
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  async function render(storeyData: BuildingFloor): Promise<ComponentFixture<Storey>> {
+    const fixture = TestBed.createComponent(Storey);
+    fixture.componentRef.setInput('storey', storeyData);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return fixture;
+  }
+
+  it('puts the review board between the landing and the boss office', async () => {
+    const root: HTMLElement = (await render(storey)).nativeElement;
+    const landing = root.querySelector('.ao-storey__landing');
+    const board = root.querySelector('.ao-storey__reviews');
+    const boss = root.querySelector('app-boss-office');
+    if (!landing || !board || !boss) {
+      throw new Error('missing landing, review board or boss office');
+    }
+    expect(landing.compareDocumentPosition(board)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(board.compareDocumentPosition(boss)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});

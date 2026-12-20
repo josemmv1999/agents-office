@@ -1,7 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import type { Agent, Floor, OfficeSnapshot } from '@agent-office/shared';
+import type { Agent, Floor, OfficeSnapshot, Review } from '@agent-office/shared';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
@@ -24,6 +24,14 @@ const workingAgent: Agent = {
 };
 const orderedSnapshot: OfficeSnapshot = {
   floors: [floorA, floorB], agents: [workingAgent, agent], reviews: [], updatedAt: 20,
+};
+const reviewA: Review = {
+  id: 'room-a:feat/a', departmentId: 'room-a', branch: 'feat/a', round: 1, maxRounds: 3,
+  phase: 'checks', updatedAt: 20,
+};
+const reviewB: Review = {
+  id: 'room-b:fix/b', departmentId: 'room-b', branch: 'fix/b', round: 2, maxRounds: 3,
+  phase: 'reviewing', updatedAt: 20,
 };
 
 describe('App', () => {
@@ -131,6 +139,18 @@ describe('App', () => {
     expect(buttons[0].classList.contains('is-lit')).toBe(false);
     expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant' });
     expect(scrollIntoView.mock.contexts[0]).toBe(root.querySelector('#storey-floor-b'));
+  });
+
+  it('draws on each storey only the reviews of its floor', () => {
+    const snapshot: OfficeSnapshot = {
+      floors: [floorA, floorB], agents: [], reviews: [reviewA, reviewB], updatedAt: 20,
+    };
+    const root: HTMLElement = renderOnline(snapshot).nativeElement;
+    const branchesOf = (id: string) =>
+      Array.from(root.querySelectorAll(`#storey-${id} app-reviewer .ao-review__branch`))
+        .map((branch) => branch.textContent);
+    expect(branchesOf('floor-a')).toEqual(['feat/a']);
+    expect(branchesOf('floor-b')).toEqual(['fix/b']);
   });
 
   it('draws the roof, the lobby and the street', () => {
