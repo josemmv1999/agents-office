@@ -115,6 +115,9 @@ The plugin lives in the private `.git-ai` repository, not in this one. Its round
 5. **Reviews**: for each department, `status.json` is read in `path/.opencode/review/` and in each direct subfolder of
    `worktreesPath`. Only fixed file names; nothing that comes from the web. A missing or invalid file is skipped. Ended
    reviews (`approved`, `stopped`) are shown only if `updatedAt` is today.
+   An active review (`checks`, `reviewing`, `fixing`) whose `updatedAt` is more than 2 hours old counts as `stopped`:
+   OpenCode was closed in the middle and nothing will update the file. From then on it follows the rule for ended
+   reviews and does not keep the PC awake. 2 hours is longer than any normal phase.
 6. **Snapshot**: Claude agents get `engine: 'claude'`, OpenCode ones `engine: 'opencode'`. Both sources and the reviews
    go in the same 3 s cache. If OpenCode fails, its part is empty and the error is logged: the Claude part still answers.
 7. **Keep awake**: an OpenCode agent `working` counts like a Claude one. A review in `checks` or `reviewing` counts too:
@@ -122,8 +125,8 @@ The plugin lives in the private `.git-ai` repository, not in this one. Its round
 
 Vitest tests: configuration (`opencodePath`, `worktreesPath`), parsing of the three answers (good, bad, empty), the state
 table, the window (today, yesterday, running from yesterday), `ses_` validation, worktree assignment, stopped service,
-OpenCode failing without breaking the Claude part, `status.json` (good, invalid, missing, ended yesterday) and keep awake
-with an OpenCode agent and with a review in `checks`.
+OpenCode failing without breaking the Claude part, `status.json` (good, invalid, missing, ended yesterday, active for
+more than 2 hours) and keep awake with an OpenCode agent and with a review in `checks`.
 
 ## web (Angular 22)
 
@@ -229,6 +232,7 @@ At most 400 lines each, tests included. Order: 1b-1 to 1b-5, then the building (
 | 1b-10 | web | Building by day: roof, storeys, lobby and elevator buttons | DeepSeek |
 | 1b-11 | web | Building in the dark: plaques, `office-night.svg` per storey, lobby at night with the wake notice | DeepSeek |
 | 1b-12 | web | Wake notice above the building; remove what only the one-floor view used (below) | DeepSeek |
+| 1b-13 | agent-server | An active review not updated for 2 hours counts as `stopped` | DeepSeek |
 
 PR 1b-12 removes `selectedFloor`, `floorStateCounts` and `floorRooms` from the store with their tests, the `.ao-floor`
 style and the `office.floor` text: nothing uses them since 1b-10. `selectedFloorId` and `selectFloor` stay, for the

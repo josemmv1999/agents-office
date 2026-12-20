@@ -8,6 +8,7 @@ import { parseReviewStatus, readReviews } from '../src/reviews.ts';
 const now = new Date(2026, 11, 17, 12, 0, 0).getTime();
 const todayStart = new Date(2026, 11, 17).getTime();
 const yesterday = new Date(2026, 11, 16, 23, 59, 0).getTime();
+const TWO_HOURS = 2 * 60 * 60 * 1000;
 
 const goodReview = { branch: 'feat/review', round: 1, maxRounds: 3, phase: 'reviewing', updatedAt: 500 };
 
@@ -138,9 +139,63 @@ describe('readReviews', () => {
   });
 
   it('keeps an active review from yesterday', async () => {
+    const afterMidnight = new Date(2026, 11, 17, 0, 30, 0).getTime();
+    const beforeMidnight = new Date(2026, 11, 16, 23, 59, 0).getTime();
     const department = webDepartment();
-    await writeReview(department.path, review({ phase: 'fixing', updatedAt: yesterday }));
-    expect(await readReviews(floorWith(department), now)).toHaveLength(1);
+    await writeReview(department.path, review({ phase: 'fixing', updatedAt: beforeMidnight }));
+    expect(await readReviews(floorWith(department), afterMidnight)).toHaveLength(1);
+  });
+
+  it('marks a checks review older than two hours as stopped', async () => {
+    const updatedAt = now - TWO_HOURS - 60_000;
+    const department = webDepartment();
+    await writeReview(department.path, review({ phase: 'checks', updatedAt }));
+    expect(await readReviews(floorWith(department), now)).toEqual([
+      { id: 'web:feat/review', departmentId: 'web', ...review({ phase: 'stopped', updatedAt }) },
+    ]);
+  });
+
+  it('marks a reviewing review older than two hours as stopped', async () => {
+    const updatedAt = now - TWO_HOURS - 60_000;
+    const department = webDepartment();
+    await writeReview(department.path, review({ phase: 'reviewing', updatedAt }));
+    const result = await readReviews(floorWith(department), now);
+    expect(result.map((item) => [item.phase, item.updatedAt])).toEqual([['stopped', updatedAt]]);
+  });
+
+  it('marks a fixing review older than two hours as stopped', async () => {
+    const updatedAt = now - TWO_HOURS - 60_000;
+    const department = webDepartment();
+    await writeReview(department.path, review({ phase: 'fixing', updatedAt }));
+    const result = await readReviews(floorWith(department), now);
+    expect(result.map((item) => [item.phase, item.updatedAt])).toEqual([['stopped', updatedAt]]);
+  });
+
+  it('keeps a checks review updated exactly two hours ago', async () => {
+    const department = webDepartment();
+    await writeReview(department.path, review({ phase: 'checks', updatedAt: now - TWO_HOURS }));
+    const result = await readReviews(floorWith(department), now);
+    expect(result.map((item) => item.phase)).toEqual(['checks']);
+  });
+
+  it('keeps a reviewing review updated one hour ago', async () => {
+    const department = webDepartment();
+    await writeReview(department.path, review({ phase: 'reviewing', updatedAt: now - 60 * 60 * 1000 }));
+    const result = await readReviews(floorWith(department), now);
+    expect(result.map((item) => item.phase)).toEqual(['reviewing']);
+  });
+
+  it('drops a stale active review from yesterday', async () => {
+    const department = webDepartment();
+    await writeReview(department.path, review({ phase: 'checks', updatedAt: yesterday }));
+    expect(await readReviews(floorWith(department), now)).toEqual([]);
+  });
+
+  it('keeps an approved review from today older than two hours as approved', async () => {
+    const department = webDepartment();
+    await writeReview(department.path, review({ phase: 'approved', updatedAt: now - 3 * 60 * 60 * 1000 }));
+    const result = await readReviews(floorWith(department), now);
+    expect(result.map((item) => item.phase)).toEqual(['approved']);
   });
 
   it('reads a department without worktreesPath', async () => {

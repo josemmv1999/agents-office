@@ -7,6 +7,7 @@ import { isRecord } from './guards.ts';
 import { startOfLocalDay } from './time.ts';
 
 const ACTIVE_PHASES: readonly ReviewPhase[] = ['checks', 'reviewing', 'fixing'];
+const STALE_REVIEW_MS = 2 * 60 * 60 * 1000;
 
 interface ReviewFile {
   departmentId: string;
@@ -75,11 +76,18 @@ function keepLatest(reviews: readonly Review[]): Review[] {
   }, new Map());
   return [...latest.values()];
 }
+function staleReview(review: Review, now: number): Review {
+  const isActive = ACTIVE_PHASES.includes(review.phase);
+  if (!isActive || now - review.updatedAt <= STALE_REVIEW_MS) return review;
+  return { ...review, phase: 'stopped' };
+}
 export async function readReviews(floors: readonly FloorConfig[], now: number): Promise<Review[]> {
   const today = startOfLocalDay(now);
   const departments = floors.flatMap((floor) => floor.departments);
   const files = (await Promise.all(departments.map(departmentReviewFiles))).flat();
   const reviews = await Promise.all(files.map(readReviewFile));
   const parsed = reviews.filter((review): review is Review => review !== null);
-  return keepLatest(parsed).filter((review) => isShown(review, today));
+  return keepLatest(parsed)
+    .map((review) => staleReview(review, now))
+    .filter((review) => isShown(review, today));
 }
