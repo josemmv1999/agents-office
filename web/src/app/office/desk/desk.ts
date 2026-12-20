@@ -29,6 +29,9 @@ export class Desk {
   readonly agent = input.required<Agent>();
   readonly index = input.required<number>();
   protected readonly look = computed(() => LOOKS[this.index() % LOOKS.length]);
+  protected readonly isDeepSeek = computed(() => this.agent().engine === 'opencode');
+  protected readonly shirt = computed(() => (this.isDeepSeek() ? null : this.look().shirt));
+  protected readonly tie = computed(() => (this.isDeepSeek() ? null : this.look().tie));
   protected readonly decoration = computed(() => this.index() % 3);
   protected readonly name = computed(() => this.agent().name ?? this.agent().id);
   protected readonly plateLabel = computed(() => truncatePlateName(this.name()));
