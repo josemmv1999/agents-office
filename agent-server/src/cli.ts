@@ -8,7 +8,7 @@ export function runAgentsCli(claudePath: string): Promise<string> {
     execFile(
       claudePath,
       ['agents', '--json', '--all'],
-      { shell: false, timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER },
+      { shell: false, windowsHide: true, timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER },
       (error, stdout) => (error ? reject(error) : resolve(stdout)),
     );
   });

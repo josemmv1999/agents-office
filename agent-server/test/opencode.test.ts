@@ -164,7 +164,7 @@ describe('queryOpenCode', () => {
 describe('runOpenCode', () => {
   beforeEach(() => execFileMock.mockReset());
   afterEach(() => vi.useRealTimers());
-  it('runs opencode with fixed arguments, no shell, timeout and maxBuffer', async () => {
+  it('runs opencode with fixed arguments, no shell, no visible console, timeout and maxBuffer', async () => {
     execFileMock.mockImplementation((_file, _args, _options, callback) => {
       callback?.(null, 'ok', '');
       return new ChildProcess();
@@ -175,6 +175,7 @@ describe('runOpenCode', () => {
     expect(args).toEqual(['service', 'status']);
     expect(options).toMatchObject({
       shell: false,
+      windowsHide: true,
       timeout: OPENCODE_TIMEOUT_MS,
       maxBuffer: OPENCODE_MAX_BUFFER,
     });

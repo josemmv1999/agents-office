@@ -24,7 +24,7 @@ export function runOpenCode(opencodePath: string, args: readonly string[]): Prom
     execFile(
       opencodePath,
       [...args],
-      { shell: false, timeout: OPENCODE_TIMEOUT_MS, maxBuffer: OPENCODE_MAX_BUFFER },
+      { shell: false, windowsHide: true, timeout: OPENCODE_TIMEOUT_MS, maxBuffer: OPENCODE_MAX_BUFFER },
       (error, stdout) => (error ? reject(error) : resolve(stdout)),
     );
   });
