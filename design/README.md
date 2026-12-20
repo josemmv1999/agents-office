@@ -56,7 +56,7 @@ npx sass --no-source-map theme/_pixel.scss preview/theme.css
 - Each storey: its blackboard as the top row, then `.ao-storey__landing` with the elevator, the boss's office and the
   rooms, as in phase 1. Below 40rem the elevator is not drawn and the rooms take the whole width.
 - In the dark (`.ao-building--night`), each storey is a `.ao-plaque` with the floor name and `office-night.svg`; the
-  lobby uses `building-lobby-night.svg` with the wake notice next to it.
+  lobby uses `building-lobby-night.svg`. The wake notice goes above the building, under the header.
 - The reception plate says "portería" in the sprite; in the app it is a translated text, like the desk plates.
 
 ### How they are put together in Angular

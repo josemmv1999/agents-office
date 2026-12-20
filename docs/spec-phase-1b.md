@@ -164,7 +164,7 @@ phase 1 sprites (desks, boss's office, office in the dark) do not change; only t
 | Floor order | By activity, top to bottom (see below) | A floor only moves when its activity level changes |
 | Phone | Each floor fits the width; its boss's office and rooms wrap inside it and the floor grows taller | No horizontal scroll and nothing hidden |
 | Day count | The phase 1 blackboard, one per floor, as the top row of its storey | Each floor shows its name and its own count |
-| PC state | The ground floor is the lobby: a porter at reception, awake with the PC on, asleep with it off | The wake notice and button go in the lobby |
+| PC state | The ground floor is the lobby: a porter at reception, awake with the PC on, asleep with it off | The lobby only shows the state; the wake notice and button go above the building |
 
 ### Floor order
 
@@ -198,7 +198,9 @@ With the PC `offline` or `waking`, the whole building is dark:
 
 - The storeys of the last known floors show only a plaque with their name and `office-night.svg`. Before the first snapshot there
   are none, so three storeys without plaques are drawn.
-- The lobby uses `building-lobby-night.svg` (the porter asleep), with the phase 1 notice and the Wake button next to it.
+- The lobby uses `building-lobby-night.svg` (the porter asleep).
+- The phase 1 notice with the Wake button goes above the building, right under the header: waking the PC is what the
+  screen is for in that state, and with several floors the lobby is a long scroll down.
 
 ### web
 
@@ -210,7 +212,7 @@ With the PC `offline` or `waking`, the whole building is dark:
 
 ## PR breakdown
 
-At most 400 lines each, tests included. Order: 1b-1 to 1b-5, then the building (1b-8 to 1b-11), then 1b-6 and 1b-7.
+At most 400 lines each, tests included. Order: 1b-1 to 1b-5, then the building (1b-8 to 1b-12), then 1b-6 and 1b-7.
 
 | No. | Part | What it includes | Who |
 | --- | --- | --- | --- |
@@ -225,6 +227,11 @@ At most 400 lines each, tests included. Order: 1b-1 to 1b-5, then the building (
 | 1b-9 | web | Store: `building` in activity order, with its tests | DeepSeek |
 | 1b-10 | web | Building by day: roof, storeys, lobby and elevator buttons | DeepSeek |
 | 1b-11 | web | Building in the dark: plaques, `office-night.svg` per storey, lobby at night with the wake notice | DeepSeek |
+| 1b-12 | web | Wake notice above the building; remove what only the one-floor view used (below) | DeepSeek |
+
+PR 1b-12 removes `selectedFloor`, `floorStateCounts` and `floorRooms` from the store with their tests, the `.ao-floor`
+style and the `office.floor` text: nothing uses them since 1b-10. `selectedFloorId` and `selectFloor` stay, for the
+elevator button.
 
 ## Installation
 
