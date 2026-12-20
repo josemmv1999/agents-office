@@ -108,8 +108,10 @@ $outline: 0 0 0 0.125rem var(--ao-outline);
     background: var(--ao-carpet);
 }
 
+// La altura mínima es la de una fila de mesas: una sala vacía conserva su pared y su moqueta.
 .ao-zone__floor {
     display: grid;
+    min-height: 9.625rem;
     grid-template-columns: repeat(auto-fill, 7.5rem);
     background: repeating-linear-gradient(
         var(--ao-wall) 0 3.125rem,
@@ -303,6 +305,12 @@ $outline: 0 0 0 0.125rem var(--ao-outline);
     background:
         linear-gradient(var(--ao-wall) 0 3.125rem, var(--ao-wall-base) 3.125rem 3.4375rem, transparent 3.4375rem),
         repeating-conic-gradient(var(--ao-lobby-tile) 0 25%, var(--ao-lobby-tile-alt) 0 50%) 0 0 / 1.25rem 1.25rem;
+}
+
+// En el móvil la portería encoge para no pisar la fachada.
+.ao-lobby .ao-sprite {
+    max-width: 100%;
+    height: auto;
 }
 
 .ao-building__street {
