@@ -239,7 +239,131 @@ $outline: 0 0 0 0.125rem var(--ao-outline);
     }
 }
 
+// Edificio en corte: azotea, plantas apiladas, planta baja y calle. Las fachadas son el padding del cuerpo.
+.ao-building {
+    container-type: inline-size;
+}
+
+.ao-building__roof {
+    display: flex;
+    justify-content: flex-end;
+    padding-inline: 1.25rem;
+    border-bottom: 0.625rem solid var(--ao-parapet);
+}
+
+.ao-building__body {
+    background: var(--ao-facade);
+    padding-inline: 1.25rem;
+    box-shadow: $outline;
+}
+
+.ao-storey {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--ao-carpet);
+    border-bottom: 0.625rem solid var(--ao-slab);
+}
+
+// La pizarra de la planta ocupa toda la fila de arriba.
+.ao-storey > .ao-whiteboard {
+    flex-basis: 100%;
+}
+
+// Rellano: el ascensor baja hasta la moqueta, a la misma altura que las mesas.
+.ao-storey__landing {
+    display: flex;
+    justify-content: center;
+    padding-top: 2.75rem;
+    width: 7.5rem;
+    background: linear-gradient(
+        var(--ao-wall) 0 5.875rem,
+        var(--ao-wall-base) 5.875rem 6.1875rem,
+        var(--ao-carpet) 6.1875rem
+    );
+}
+
+// Placa con el nombre de la planta en el edificio a oscuras.
+.ao-plaque {
+    font-family: "Silkscreen", monospace;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--ao-ink);
+    color: var(--ao-lit);
+    text-align: center;
+    box-shadow: $outline;
+}
+
+.ao-lobby {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-inline: 1rem;
+    background:
+        linear-gradient(var(--ao-wall) 0 3.125rem, var(--ao-wall-base) 3.125rem 3.4375rem, transparent 3.4375rem),
+        repeating-conic-gradient(var(--ao-lobby-tile) 0 25%, var(--ao-lobby-tile-alt) 0 50%) 0 0 / 1.25rem 1.25rem;
+}
+
+.ao-building__street {
+    height: 1.25rem;
+    background: var(--ao-street);
+    box-shadow: $outline;
+}
+
+.ao-building--night {
+    .ao-building__roof {
+        border-bottom-color: var(--ao-slab-night);
+    }
+
+    .ao-building__body {
+        background: var(--ao-facade-night);
+    }
+
+    .ao-storey {
+        background: var(--ao-outside-night);
+        border-bottom-color: var(--ao-slab-night);
+    }
+
+    .ao-storey__landing,
+    .ao-lobby {
+        background: var(--ao-outside-night);
+    }
+}
+
+@container (max-width: 40rem) {
+    .ao-building__body {
+        padding-inline: 0.625rem;
+    }
+
+    .ao-storey__landing {
+        display: none;
+    }
+}
+
+// Figura de DeepSeek: mismo sprite, con su camisa y su corbata.
+.ao-look--deepseek {
+    --agent-shirt: var(--ao-deepseek-shirt);
+    --agent-tie: var(--ao-deepseek-tie);
+}
+
+// Pizarra de revisiones: un revisor por PR, con la rama, la ronda y la fase debajo.
+.ao-review {
+    width: 7.5rem;
+    text-align: center;
+    color: var(--ao-ink);
+}
+
+.ao-review__branch {
+    font-family: "Silkscreen", monospace;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
 // Animaciones de los sprites. Siempre steps(): nada suave.
+.ao-blink {
+    animation: ao-blink 1.2s steps(1) infinite;
+}
 .ao-tap-l {
     animation: ao-tap 0.4s steps(1) infinite;
 }
@@ -326,6 +450,7 @@ $outline: 0 0 0 0.125rem var(--ao-outline);
     .ao-zz-1,
     .ao-zz-2,
     .ao-shake,
+    .ao-blink,
     .ao-led--waking,
     .btn.is-loading::after {
         animation: none;

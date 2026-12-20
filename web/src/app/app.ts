@@ -1,11 +1,11 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import type { AgentState, PcStatus } from '@agent-office/shared';
-import { BossOffice } from './office/boss-office/boss-office';
+import type { PcStatus } from '@agent-office/shared';
+import { BuildingLobby } from './office/building-lobby/building-lobby';
+import { BuildingRoof } from './office/building-roof/building-roof';
 import { OfficeStore } from './office/office-store';
-import { Room } from './office/room/room';
-
-const STATES: readonly AgentState[] = ['working', 'blocked', 'done', 'failed', 'stopped'];
+import { Storey } from './office/storey/storey';
 
 function toPcState(status: PcStatus): 'on' | 'off' | 'waking' | 'unknown' {
   switch (status) {
@@ -22,18 +22,17 @@ function toPcState(status: PcStatus): 'on' | 'off' | 'waking' | 'unknown' {
 
 @Component({
   selector: 'app-root',
-  imports: [TranslatePipe, BossOffice, Room],
+  imports: [TranslatePipe, BuildingRoof, Storey, BuildingLobby],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   readonly #store = inject(OfficeStore);
+  readonly #document = inject(DOCUMENT);
   protected readonly floors = this.#store.floors;
-  protected readonly selectedFloor = this.#store.selectedFloor;
-  protected readonly stateCounts = this.#store.floorStateCounts;
-  protected readonly states = STATES;
-  protected readonly rooms = this.#store.floorRooms;
+  protected readonly building = this.#store.building;
+  protected readonly selectedFloorId = this.#store.selectedFloorId;
   protected readonly wakeButtonState = this.#store.wakeButtonState;
   protected readonly wakeLabel = this.#store.wakeLabel;
   protected readonly wakeNotice = this.#store.wakeNotice;
@@ -46,6 +45,7 @@ export class App {
 
   protected selectFloor(floorId: string): void {
     this.#store.selectFloor(floorId);
+    this.#document.getElementById(`storey-${floorId}`)?.scrollIntoView({ behavior: 'instant' });
   }
 
   protected wake(): void {

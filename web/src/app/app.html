@@ -7,13 +7,13 @@
           class="d-flex flex-wrap align-items-center gap-2"
           [attr.aria-label]="'office.floors' | translate"
         >
-          <span class="ao-label">{{ 'office.floor' | translate }}</span>
+          <span class="ao-label">{{ 'office.elevator' | translate }}</span>
           @for (floor of floors(); track floor.id) {
             <button
               type="button"
               class="btn"
-              [class.is-lit]="selectedFloor()?.id === floor.id"
-              [attr.aria-pressed]="selectedFloor()?.id === floor.id"
+              [class.is-lit]="selectedFloorId() === floor.id"
+              [attr.aria-pressed]="selectedFloorId() === floor.id"
               (click)="selectFloor(floor.id)"
             >
               {{ floor.name }}
@@ -92,32 +92,20 @@
       }
     </div>
     @if (!isDark()) {
-      @if (selectedFloor(); as floor) {
-        <section class="ao-whiteboard d-flex flex-wrap align-items-center gap-3 px-3 py-2">
-          <h2 class="m-0 fs-4 fw-normal">
-            {{ 'office.today' | translate: { floor: floor.name } }}
-          </h2>
-          <div class="d-flex flex-wrap gap-3">
-            @for (state of states; track state) {
-              @if (stateCounts()[state] > 0) {
-                <span [class]="'fs-5 ao-state-ink--' + state">
-                  {{ stateCounts()[state] }} {{ ('state.' + state) | translate }}
-                </span>
-              }
-            }
-          </div>
-        </section>
-        <div class="ao-floor d-flex flex-wrap">
-          <app-boss-office />
-          @for (room of rooms(); track room.department.id) {
-            <app-room
-              [department]="room.department"
-              [agents]="room.agents"
-              [startIndex]="room.startIndex"
-            />
-          }
+      <section class="ao-building">
+        <div class="ao-building__roof">
+          <app-building-roof />
         </div>
-      }
+        <div class="ao-building__body">
+          @for (storey of building(); track storey.floor.id) {
+            <app-storey [storey]="storey" />
+          }
+          <div class="ao-lobby">
+            <app-building-lobby />
+          </div>
+        </div>
+        <div class="ao-building__street"></div>
+      </section>
     }
   </div>
 </main>

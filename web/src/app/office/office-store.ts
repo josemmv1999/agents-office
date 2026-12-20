@@ -1,6 +1,8 @@
 import { computed, inject, linkedSignal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import type { Agent, AgentState, Floor, OfficeSnapshot, PcStatus, PcStatusResponse } from '@agent-office/shared';
+import type {
+  Agent, AgentState, Department, Floor, OfficeSnapshot, PcStatus, PcStatusResponse,
+} from '@agent-office/shared';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
@@ -9,6 +11,12 @@ export const POLL_INTERVAL_MS = 3000;
 export const REQUEST_TIMEOUT_MS = 20_000;
 export const WAKE_TIMEOUT_MS = 10_000;
 export type FloorActivity = 'blocked' | 'working' | 'today' | 'empty';
+export interface BuildingFloor {
+  floor: Floor;
+  activity: FloorActivity;
+  counts: Record<AgentState, number>;
+  rooms: { department: Department; agents: Agent[]; startIndex: number }[];
+}
 export const FLOOR_ACTIVITIES: readonly FloorActivity[] = ['blocked', 'working', 'today', 'empty'];
 export function floorActivity(agents: readonly Agent[]): FloorActivity {
   if (agents.some((agent) => agent.state === 'blocked')) {
@@ -92,7 +100,7 @@ export const OfficeStore = signalStore(
         return { department, agents, startIndex };
       });
     });
-    const building = computed(() => {
+    const building = computed<BuildingFloor[]>(() => {
       const byRoom = agentsByRoom();
       return store
         .floors()

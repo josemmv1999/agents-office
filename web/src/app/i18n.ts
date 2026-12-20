@@ -6,7 +6,13 @@ export const TRANSLATIONS = {
     office: {
       floor: 'Planta',
       floors: 'Plantas',
+      elevator: 'Ascensor',
       today: '{{floor}}, hoy:',
+      building: {
+        roofAria: 'Azotea con depósito, aire acondicionado y antena',
+        lobbyAria: 'Portería con el portero despierto',
+        lobbyPlate: 'portería',
+      },
       boss: {
         sign: 'Despacho',
         plate: 'jefe',
