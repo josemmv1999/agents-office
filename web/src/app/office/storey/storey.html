@@ -1,0 +1,23 @@
+<div class="ao-storey">
+  <section class="ao-whiteboard d-flex flex-wrap align-items-center gap-3 px-3 py-2">
+    <h2 class="m-0 fs-4 fw-normal">
+      {{ 'office.today' | translate: { floor: storey().floor.name } }}
+    </h2>
+    <div class="d-flex flex-wrap gap-3">
+      @for (state of states; track state) {
+        @if (storey().counts[state] > 0) {
+          <span [class]="'fs-5 ao-state-ink--' + state">
+            {{ storey().counts[state] }} {{ ('state.' + state) | translate }}
+          </span>
+        }
+      }
+    </div>
+  </section>
+  <div class="ao-storey__landing">
+    <app-building-elevator />
+  </div>
+  <app-boss-office />
+  @for (room of storey().rooms; track room.department.id) {
+    <app-room [department]="room.department" [agents]="room.agents" [startIndex]="room.startIndex" />
+  }
+</div>
