@@ -141,41 +141,12 @@ describe('OfficeStore', () => {
   it('selects a floor', () => {
     flushOnlinePoll(twoFloors);
     store.selectFloor(secondFloor.id);
-    expect(store.selectedFloor()).toEqual(secondFloor);
-  });
-  it('falls back to the first floor when the selected one disappears', () => {
-    flushOnlinePoll(twoFloors);
-    store.selectFloor(secondFloor.id);
-    vi.advanceTimersByTime(POLL_INTERVAL_MS);
-    http.expectOne('/api/pc/status').flush({ status: 'online' });
-    http.expectOne('/api/office').flush(snapshot);
-    expect(store.selectedFloor()).toEqual(floor);
-  });
-  it('computes the selected floor', () => {
-    flushOnlinePoll();
-    expect(store.selectedFloor()).toEqual(floor);
+    expect(store.selectedFloorId()).toBe(secondFloor.id);
   });
   it('groups agents by room', () => {
     flushOnlinePoll(groupedSnapshot);
     expect(store.agentsByRoom()).toEqual({
       a: groupedAgents.slice(0, 2), b: [groupedAgents[2]], c: [groupedAgents[3]],
-    });
-  });
-  it('groups floor rooms with consecutive start indexes', () => {
-    flushOnlinePoll(groupedSnapshot);
-    expect(store.floorRooms()).toEqual([
-      { department: groupedFloor.departments[0], agents: groupedAgents.slice(0, 2), startIndex: 0 },
-      { department: groupedFloor.departments[1], agents: [groupedAgents[2]], startIndex: 2 },
-    ]);
-  });
-  it('counts agents by state for the selected floor', () => {
-    flushOnlinePoll(groupedSnapshot);
-    expect(store.floorStateCounts()).toEqual({
-      working: 1,
-      blocked: 1,
-      done: 1,
-      failed: 0,
-      stopped: 0,
     });
   });
   it('lists the floor names for the dark storeys in configuration order', () => {

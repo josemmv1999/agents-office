@@ -4,7 +4,6 @@ export const TRANSLATIONS = {
       title: 'agent-office',
     },
     office: {
-      floor: 'Planta',
       floors: 'Plantas',
       elevator: 'Ascensor',
       today: '{{floor}}, hoy:',

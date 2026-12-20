@@ -190,15 +190,31 @@ describe('App', () => {
     expect(root.querySelectorAll('.ao-plaque').length).toBe(0);
   });
 
-  it('draws the night lobby and the Wake button in the dark', () => {
+  it('draws the night lobby in the dark', () => {
     const root = renderOffline();
     const lobby = root.querySelector('.ao-lobby');
     const nightLobby = lobby?.querySelector('app-building-lobby svg');
     expect(nightLobby?.getAttribute('aria-label')).toBe('Portería a oscuras con el portero dormido');
-    expect(lobby?.querySelector('.ao-paper--notice')?.textContent).toContain('El PC está dormido');
-    expect(lobby?.querySelector('button')?.textContent?.trim()).toBe('Despertar el PC');
-    expect(lobby?.querySelector('.ao-live')?.getAttribute('aria-live')).toBe('polite');
     expect(root.querySelector('svg[aria-label="Portería con el portero despierto"]')).toBeNull();
+    expect(lobby?.querySelector('.ao-paper--notice')).toBeNull();
+  });
+
+  it('puts the wake notice and button above the building, outside the lobby', () => {
+    const root = renderOffline();
+    const live = root.querySelector<HTMLElement>('.ao-live');
+    const building = root.querySelector<HTMLElement>('.ao-building');
+    const lobby = root.querySelector<HTMLElement>('.ao-lobby');
+    expect(live).not.toBeNull();
+    expect(building).not.toBeNull();
+    expect(lobby).not.toBeNull();
+    expect(live!.compareDocumentPosition(building!) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(live?.getAttribute('aria-live')).toBe('polite');
+    expect(lobby!.contains(live)).toBe(false);
+    expect(lobby!.contains(building)).toBe(false);
+    expect(live?.querySelector('.ao-paper--notice')?.textContent).toContain('El PC está dormido');
+    expect(live?.querySelector('button')?.textContent?.trim()).toBe('Despertar el PC');
   });
 
   it('draws the day building with no night lobby when the PC is online', () => {
@@ -214,5 +230,13 @@ describe('App', () => {
     expect(dayLobby?.getAttribute('aria-label')).toBe('Portería con el portero despierto');
     expect(root.querySelector('svg[aria-label="Portería a oscuras con el portero dormido"]')).toBeNull();
     expect(root.querySelector('.ao-live')?.childElementCount).toBe(0);
+  });
+
+  it('keeps an empty polite live region and no Wake button when the PC is online', () => {
+    const root: HTMLElement = renderOnline(orderedSnapshot).nativeElement;
+    const live = root.querySelector('.ao-live');
+    expect(live?.getAttribute('aria-live')).toBe('polite');
+    expect(live?.childElementCount).toBe(0);
+    expect(root.textContent).not.toContain('Despertar el PC');
   });
 });
