@@ -123,6 +123,10 @@ export const OfficeStore = signalStore(
           (a, b) => FLOOR_ACTIVITIES.indexOf(a.activity) - FLOOR_ACTIVITIES.indexOf(b.activity),
         );
     });
+    const darkStoreys = computed(() => {
+      const floors = store.floors();
+      return floors.length === 0 ? ['', '', ''] : floors.map((floor) => floor.name);
+    });
     const wakeButtonState = computed<'normal' | 'loading' | 'disabled'>(() => {
       if (store.isWaking()) {
         return 'loading';
@@ -139,7 +143,7 @@ export const OfficeStore = signalStore(
       return store.pcStatus() === 'waking' ? 'waking' : 'sleeping';
     });
     return {
-      selectedFloor, agentsByRoom, floorStateCounts, floorRooms, building,
+      selectedFloor, agentsByRoom, floorStateCounts, floorRooms, building, darkStoreys,
       wakeButtonState, wakeLabel, wakeNotice,
     };
   }),

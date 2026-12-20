@@ -166,6 +166,17 @@ describe('OfficeStore', () => {
       stopped: 0,
     });
   });
+  it('lists the floor names for the dark storeys in configuration order', () => {
+    flushOnlinePoll({
+      floors: [secondFloor, floor], agents: [], reviews: [], updatedAt: 20,
+    });
+    expect(store.darkStoreys()).toEqual(['Floor 2', 'Floor']);
+  });
+  it('gives three empty dark storeys when there are no floors', () => {
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/pc/status').flush({ status: 'offline' });
+    expect(store.darkStoreys()).toEqual(['', '', '']);
+  });
   it('marks a floor as blocked when one of its agents is blocked', () => {
     flushOnlinePoll({
       floors: [activityFloorA],

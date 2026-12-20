@@ -26,86 +26,44 @@
         {{ ('office.pc.' + pcState()) | translate }}
       </span>
     </header>
-    @if (isDark()) {
-      <svg
-        class="ao-sprite ao-night w-100 h-auto"
-        viewBox="0 0 96 26"
-        width="100%"
-        shape-rendering="crispEdges"
-        role="img"
-        [attr.aria-label]="'office.dark.sceneAria' | translate"
-      >
-        <rect x="0" y="0" width="96" height="11" fill="#2E3040" />
-        <rect x="0" y="10" width="96" height="1" fill="#24252F" />
-        <rect x="0" y="11" width="96" height="15" fill="#2A251E" />
-        <rect x="1" y="0" width="30" height="10" fill="#353B4E" />
-        <rect x="2" y="1" width="18" height="1" fill="#2B3040" />
-        <rect x="2" y="3" width="18" height="1" fill="#2B3040" />
-        <rect x="2" y="5" width="18" height="1" fill="#2B3040" />
-        <rect x="1" y="0" width="30" height="1" fill="#4C4E52" />
-        <rect x="1" y="0" width="1" height="11" fill="#4C4E52" />
-        <rect x="16" y="0" width="1" height="11" fill="#4C4E52" />
-        <rect x="30" y="0" width="1" height="11" fill="#4C4E52" />
-        <rect x="22" y="1" width="7" height="10" fill="#3E2F22" />
-        <rect x="31" y="0" width="3" height="26" fill="#3A3B45" />
-        <rect x="63" y="0" width="3" height="26" fill="#3A3B45" />
-        <rect x="40" y="3" width="6" height="5" fill="#3E3426" />
-        <rect x="74" y="4" width="12" height="7" fill="#3E3D3A" />
-        <rect x="74" y="7" width="12" height="1" fill="#24252F" />
-        <rect x="8" y="12" width="6" height="5" fill="#141414" />
-        <rect x="9" y="13" width="4" height="3" fill="#1E1E1E" />
-        <rect x="40" y="12" width="6" height="5" fill="#141414" />
-        <rect x="41" y="13" width="4" height="3" fill="#1E1E1E" />
-        <rect x="52" y="12" width="6" height="5" fill="#141414" />
-        <rect x="53" y="13" width="4" height="3" fill="#1E1E1E" />
-        <rect x="70" y="12" width="6" height="5" fill="#141414" />
-        <rect x="71" y="13" width="4" height="3" fill="#1E1E1E" />
-        <rect x="2" y="18" width="28" height="2" fill="#5A4C38" />
-        <rect x="2" y="20" width="28" height="5" fill="#3E2F22" />
-        <rect x="35" y="18" width="27" height="2" fill="#5A4C38" />
-        <rect x="35" y="20" width="27" height="5" fill="#3A3C40" />
-        <rect x="67" y="18" width="27" height="2" fill="#5A4C38" />
-        <rect x="67" y="20" width="27" height="5" fill="#3A3C40" />
-        <rect x="56" y="17" width="1" height="1" fill="#E3B437" />
-        <rect x="88" y="17" width="1" height="1" fill="#E3B437" />
-      </svg>
-    }
-    <div class="ao-live" aria-live="polite">
-      @if (isDark()) {
-        <section class="ao-paper ao-paper--notice mx-auto d-flex flex-column gap-2 p-3">
-          <span class="ao-paper__label">{{ 'office.dark.label' | translate }}</span>
-          <h2 class="m-0 fs-3 fw-normal">
-            {{ ('office.dark.' + wakeNotice() + '.title') | translate }}
-          </h2>
-          <p class="m-0">{{ ('office.dark.' + wakeNotice() + '.body') | translate }}</p>
-          <button
-            type="button"
-            class="btn btn-primary"
-            [class.is-loading]="wakeButtonState() !== 'normal'"
-            [disabled]="wakeButtonState() !== 'normal'"
-            (click)="wake()"
-          >
-            {{ wakeLabel() | translate }}
-          </button>
-          <p class="ao-paper__note m-0">{{ 'office.dark.note' | translate }}</p>
-        </section>
-      }
-    </div>
-    @if (!isDark()) {
-      <section class="ao-building">
-        <div class="ao-building__roof">
-          <app-building-roof />
-        </div>
-        <div class="ao-building__body">
+    <section class="ao-building" [class.ao-building--night]="isDark()" [class.ao-scene--night]="isDark()">
+      <div class="ao-building__roof">
+        <app-building-roof />
+      </div>
+      <div class="ao-building__body">
+        @if (isDark()) {
+          @for (name of darkStoreys(); track $index) {
+            <div class="ao-storey flex-column align-items-start gap-2 pt-2">
+              @if (name) {
+                <span class="ao-plaque ms-2">{{ name }}</span>
+              }
+              <app-office-night />
+            </div>
+          }
+        } @else {
           @for (storey of building(); track storey.floor.id) {
             <app-storey [storey]="storey" />
           }
-          <div class="ao-lobby">
-            <app-building-lobby />
+        }
+        <div class="ao-lobby" [class.py-3]="isDark()">
+          <app-building-lobby [isNight]="isDark()" />
+          <div class="ao-live" aria-live="polite">
+            @if (isDark()) {
+              <section class="ao-paper ao-paper--notice d-flex flex-column gap-2 p-3">
+                <span class="ao-paper__label">{{ 'office.dark.label' | translate }}</span>
+                <h2 class="m-0 fs-3 fw-normal">{{ ('office.dark.' + wakeNotice() + '.title') | translate }}</h2>
+                <p class="m-0">{{ ('office.dark.' + wakeNotice() + '.body') | translate }}</p>
+                <button type="button" class="btn btn-primary" [disabled]="wakeButtonState() !== 'normal'"
+                  [class.is-loading]="wakeButtonState() !== 'normal'" (click)="wake()">
+                  {{ wakeLabel() | translate }}
+                </button>
+                <p class="ao-paper__note m-0">{{ 'office.dark.note' | translate }}</p>
+              </section>
+            }
           </div>
         </div>
-        <div class="ao-building__street"></div>
-      </section>
-    }
+      </div>
+      <div class="ao-building__street"></div>
+    </section>
   </div>
 </main>

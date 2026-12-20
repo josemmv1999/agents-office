@@ -11,6 +11,7 @@ export const TRANSLATIONS = {
       building: {
         roofAria: 'Azotea con depósito, aire acondicionado y antena',
         lobbyAria: 'Portería con el portero despierto',
+        lobbyNightAria: 'Portería a oscuras con el portero dormido',
         lobbyPlate: 'portería',
       },
       boss: {
