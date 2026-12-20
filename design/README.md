@@ -55,6 +55,8 @@ npx sass --no-source-map theme/_pixel.scss preview/theme.css
 
 - Each storey: its blackboard as the top row, then `.ao-storey__landing` with the elevator, the boss's office and the
   rooms, as in phase 1. Below 40rem the elevator is not drawn and the rooms take the whole width.
+- The review board hangs between the landing and the boss's office: a `.ao-whiteboard` inside `.ao-storey__reviews`, which
+  paints the wall behind it. Below 40rem it takes a whole row.
 - In the dark (`.ao-building--night`), each storey is a `.ao-plaque` with the floor name and `office-night.svg`; the
   lobby uses `building-lobby-night.svg`. The wake notice goes above the building, under the header.
 - The reception plate says "portería" in the sprite; in the app it is a translated text, like the desk plates.

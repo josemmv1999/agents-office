@@ -284,6 +284,18 @@ $outline: 0 0 0 0.125rem var(--ao-outline);
     );
 }
 
+// Pizarra de revisiones de la planta, colgada en la pared entre el rellano y el despacho.
+.ao-storey__reviews {
+    display: flex;
+    align-items: flex-start;
+    padding: 0.5rem;
+    background: linear-gradient(
+        var(--ao-wall) 0 5.875rem,
+        var(--ao-wall-base) 5.875rem 6.1875rem,
+        var(--ao-carpet) 6.1875rem
+    );
+}
+
 // Placa con el nombre de la planta en el edificio a oscuras.
 .ao-plaque {
     font-family: "Silkscreen", monospace;
@@ -346,6 +358,10 @@ $outline: 0 0 0 0.125rem var(--ao-outline);
 
     .ao-storey__landing {
         display: none;
+    }
+
+    .ao-storey__reviews {
+        flex-basis: 100%;
     }
 }
 

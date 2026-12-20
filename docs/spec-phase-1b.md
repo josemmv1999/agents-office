@@ -131,7 +131,8 @@ with an OpenCode agent and with a review in `checks`.
 - **DeepSeek look**: `engine === 'opencode'` uses the fixed look, out of the index cycle. The desk's `aria-label` adds the
   engine (translated), because the look is only color.
 - **Review board**: on each floor, after the landing and before the boss's office. One reviewer per review with, below,
-  the branch (truncated like the desk plates), "ronda N de M" and the phase text. Empty: a translated "no reviews" line.
+  the whole branch name (it wraps; cut like the desk plates it would only say "feat/web/3…"), "ronda N de M" and the
+  phase text. Empty: a translated "no reviews" line. The board hangs on the wall with `.ao-storey__reviews`.
 - Same rules as phase 1: standalone, `OnPush`, ngx-translate, container queries, nothing hidden on the phone.
 
 Vitest tests: the reviews of each floor and a floor without reviews.

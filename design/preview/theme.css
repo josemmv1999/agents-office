@@ -311,6 +311,17 @@
     );
 }
 
+.ao-storey__reviews {
+    display: flex;
+    align-items: flex-start;
+    padding: 0.5rem;
+    background: linear-gradient(
+        var(--ao-wall) 0 5.875rem,
+        var(--ao-wall-base) 5.875rem 6.1875rem,
+        var(--ao-carpet) 6.1875rem
+    );
+}
+
 .ao-plaque {
     font-family: "Silkscreen", monospace;
     font-size: 0.75rem;
@@ -373,6 +384,9 @@
     }
     .ao-storey__landing {
         display: none;
+    }
+    .ao-storey__reviews {
+        flex-basis: 100%;
     }
 }
 .ao-look--deepseek {
