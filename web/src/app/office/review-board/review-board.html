@@ -1,0 +1,7 @@
+<div class="ao-whiteboard d-flex flex-wrap align-items-start gap-3 px-3 py-2">
+  @for (review of reviews(); track review.id) {
+    <app-reviewer [review]="review" />
+  } @empty {
+    <span>{{ 'review.empty' | translate }}</span>
+  }
+</div>

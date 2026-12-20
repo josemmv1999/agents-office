@@ -1,0 +1,78 @@
+<div class="ao-review d-flex flex-column align-items-center">
+  <svg class="ao-sprite" viewBox="0 0 16 18" width="64" height="72"
+      shape-rendering="crispEdges" aria-hidden="true">
+    @switch (review().phase) {
+      @case ('checks') {
+        <rect x="5" y="1" width="6" height="2" class="hair"/><rect x="5" y="3" width="6" height="4" class="skin"/>
+        <rect x="6" y="4" width="1" height="1" fill="#2A2A28"/><rect x="9" y="4" width="1" height="1" fill="#2A2A28"/>
+        <rect x="4" y="7" width="8" height="6" class="shirt"/><rect x="7" y="7" width="2" height="4" class="tie"/>
+        <rect x="5" y="13" width="6" height="1" fill="#3B3B46"/><rect x="5" y="14" width="2" height="3" fill="#3B3B46"/>
+        <rect x="9" y="14" width="2" height="3" fill="#3B3B46"/><rect x="4" y="17" width="3" height="1" fill="#2A2A28"/>
+        <rect x="9" y="17" width="3" height="1" fill="#2A2A28"/><rect x="3" y="7" width="1" height="5" class="shirt"/>
+        <rect x="12" y="7" width="1" height="5" class="shirt"/><rect x="3" y="12" width="1" height="1" class="skin"/>
+        <rect x="12" y="12" width="1" height="1" class="skin"/><rect x="13" y="11" width="3" height="1" fill="#8C6A47"/>
+        <rect x="13" y="12" width="3" height="2" fill="#E3B437"/>
+        <rect x="14" y="14" width="1" height="1" fill="#E3B437"/>
+        <rect x="13" y="15" width="3" height="2" fill="#EDD3A0"/>
+        <rect x="13" y="17" width="3" height="1" fill="#8C6A47"/>
+        <rect class="ao-blink" x="14" y="16" width="1" height="1" fill="#E3B437"/>
+      }
+      @case ('reviewing') {
+        <rect x="5" y="1" width="6" height="2" class="hair"/><rect x="5" y="3" width="6" height="4" class="skin"/>
+        <rect x="6" y="4" width="1" height="1" fill="#2A2A28"/><rect x="9" y="4" width="1" height="1" fill="#2A2A28"/>
+        <rect x="4" y="7" width="8" height="6" class="shirt"/><rect x="7" y="7" width="2" height="4" class="tie"/>
+        <rect x="5" y="13" width="6" height="1" fill="#3B3B46"/><rect x="5" y="14" width="2" height="3" fill="#3B3B46"/>
+        <rect x="9" y="14" width="2" height="3" fill="#3B3B46"/><rect x="4" y="17" width="3" height="1" fill="#2A2A28"/>
+        <rect x="9" y="17" width="3" height="1" fill="#2A2A28"/><rect x="3" y="9" width="10" height="5" fill="#8A8D93"/>
+        <rect x="4" y="9" width="8" height="4" fill="#FFFEF7"/><rect x="4" y="10" width="8" height="1" fill="#B9B6AA"/>
+        <rect x="4" y="12" width="6" height="1" fill="#B9B6AA"/><rect x="2" y="12" width="2" height="2" class="skin"/>
+        <rect x="12" y="12" width="2" height="2" class="skin"/>
+      }
+      @case ('fixing') {
+        <rect x="5" y="1" width="6" height="2" class="hair"/><rect x="5" y="3" width="6" height="4" class="skin"/>
+        <rect x="6" y="4" width="1" height="1" fill="#2A2A28"/><rect x="9" y="4" width="1" height="1" fill="#2A2A28"/>
+        <rect x="4" y="7" width="8" height="6" class="shirt"/><rect x="7" y="7" width="2" height="4" class="tie"/>
+        <rect x="5" y="13" width="6" height="1" fill="#3B3B46"/><rect x="5" y="14" width="2" height="3" fill="#3B3B46"/>
+        <rect x="9" y="14" width="2" height="3" fill="#3B3B46"/><rect x="4" y="17" width="3" height="1" fill="#2A2A28"/>
+        <rect x="9" y="17" width="3" height="1" fill="#2A2A28"/><rect x="3" y="7" width="1" height="5" class="shirt"/>
+        <rect x="3" y="12" width="1" height="1" class="skin"/><rect x="12" y="8" width="2" height="2" class="shirt"/>
+        <g class="ao-wave">
+          <rect x="14" y="8" width="1" height="2" class="skin"/><rect x="12" y="2" width="4" height="6" fill="#8A8D93"/>
+          <rect x="12" y="2" width="3" height="5" fill="#FFFEF7"/>
+          <rect x="13" y="4" width="2" height="1" fill="#E24B4A"/>
+          <rect x="13" y="6" width="1" height="1" fill="#E24B4A"/>
+        </g>
+      }
+      @case ('approved') {
+        <rect x="5" y="1" width="6" height="2" class="hair"/><rect x="5" y="3" width="6" height="4" class="skin"/>
+        <rect x="6" y="4" width="1" height="1" fill="#2A2A28"/><rect x="9" y="4" width="1" height="1" fill="#2A2A28"/>
+        <rect x="7" y="6" width="2" height="1" fill="#2A2A28"/><rect x="4" y="7" width="8" height="6" class="shirt"/>
+        <rect x="7" y="7" width="2" height="4" class="tie"/><rect x="5" y="13" width="6" height="1" fill="#3B3B46"/>
+        <rect x="5" y="14" width="2" height="3" fill="#3B3B46"/><rect x="9" y="14" width="2" height="3" fill="#3B3B46"/>
+        <rect x="4" y="17" width="3" height="1" fill="#2A2A28"/><rect x="9" y="17" width="3" height="1" fill="#2A2A28"/>
+        <rect x="12" y="6" width="1" height="3" class="shirt"/>
+        <g class="ao-tap-l">
+          <rect x="12" y="4" width="2" height="2" class="skin"/><rect x="13" y="3" width="1" height="1" class="skin"/>
+        </g>
+        <rect x="3" y="7" width="1" height="4" class="shirt"/><rect x="0" y="9" width="4" height="5" fill="#8A8D93"/>
+        <rect x="0" y="9" width="3" height="4" fill="#FFFEF7"/><rect x="1" y="10" width="2" height="2" fill="#7FA65A"/>
+      }
+      @case ('stopped') {
+        <rect x="5" y="1" width="6" height="2" class="hair"/><rect x="5" y="3" width="6" height="4" class="skin"/>
+        <rect x="6" y="4" width="1" height="1" fill="#2A2A28"/><rect x="9" y="4" width="1" height="1" fill="#2A2A28"/>
+        <rect x="7" y="6" width="2" height="1" fill="#2A2A28"/><rect x="4" y="7" width="8" height="6" class="shirt"/>
+        <rect x="7" y="7" width="2" height="4" class="tie"/><rect x="5" y="13" width="6" height="1" fill="#3B3B46"/>
+        <rect x="5" y="14" width="2" height="3" fill="#3B3B46"/><rect x="9" y="14" width="2" height="3" fill="#3B3B46"/>
+        <rect x="4" y="17" width="3" height="1" fill="#2A2A28"/><rect x="9" y="17" width="3" height="1" fill="#2A2A28"/>
+        <rect x="3" y="9" width="10" height="2" class="shirt"/><rect x="4" y="11" width="8" height="1" fill="#B9B6AA"/>
+        <rect x="3" y="9" width="1" height="1" class="skin"/><rect x="12" y="10" width="1" height="1" class="skin"/>
+        <rect x="12" y="15" width="4" height="3" fill="#8A8D93"/>
+        <rect x="12" y="15" width="3" height="2" fill="#FFFEF7"/>
+        <rect x="13" y="16" width="2" height="1" fill="#E24B4A"/>
+      }
+    }
+  </svg>
+  <span class="ao-review__branch">{{ review().branch }}</span>
+  <span>{{ 'review.round' | translate: { round: review().round, maxRounds: review().maxRounds } }}</span>
+  <span>{{ ('review.phase.' + review().phase) | translate }}</span>
+</div>

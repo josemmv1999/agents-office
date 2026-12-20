@@ -4,13 +4,14 @@ import { TranslatePipe } from '@ngx-translate/core';
 import type { BuildingFloor } from '../office-store';
 import { BossOffice } from '../boss-office/boss-office';
 import { BuildingElevator } from '../building-elevator/building-elevator';
+import { ReviewBoard } from '../review-board/review-board';
 import { Room } from '../room/room';
 
 const STATES: readonly AgentState[] = ['working', 'blocked', 'done', 'failed', 'stopped'];
 
 @Component({
   selector: 'app-storey',
-  imports: [TranslatePipe, BossOffice, BuildingElevator, Room],
+  imports: [TranslatePipe, BossOffice, BuildingElevator, ReviewBoard, Room],
   templateUrl: './storey.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[id]': "'storey-' + storey().floor.id" },

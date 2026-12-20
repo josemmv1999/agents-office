@@ -1,4 +1,8 @@
 .ao-office { width: 100%; max-width: 75rem; margin: 0 auto; container-type: inline-size; }
+.hair { fill: var(--agent-hair, #4A3A2A); }
+.skin { fill: var(--agent-skin, #E8B98F); }
+.shirt { fill: var(--agent-shirt, #F4F4F0); }
+.tie { fill: var(--agent-tie, #2B5797); }
 .ao-floor { background: var(--ao-carpet); box-shadow: 0 0 0 0.125rem var(--ao-outline); }
 app-storey, app-office-night { display: block; }
 app-office-night { width: 100%; }
