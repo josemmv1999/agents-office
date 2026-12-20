@@ -26,44 +26,46 @@
         {{ ('office.pc.' + pcState()) | translate }}
       </span>
     </header>
-    <section class="ao-building" [class.ao-building--night]="isDark()" [class.ao-scene--night]="isDark()">
-      <div class="ao-building__roof">
-        <app-building-roof />
-      </div>
-      <div class="ao-building__body">
+    <div>
+      <div class="ao-live" aria-live="polite">
         @if (isDark()) {
-          @for (name of darkStoreys(); track $index) {
-            <div class="ao-storey flex-column align-items-start gap-2 pt-2">
-              @if (name) {
-                <span class="ao-plaque ms-2">{{ name }}</span>
-              }
-              <app-office-night />
-            </div>
-          }
-        } @else {
-          @for (storey of building(); track storey.floor.id) {
-            <app-storey [storey]="storey" />
-          }
+          <section class="ao-paper ao-paper--notice d-flex flex-column gap-2 p-3 mb-3">
+            <span class="ao-paper__label">{{ 'office.dark.label' | translate }}</span>
+            <h2 class="m-0 fs-3 fw-normal">{{ ('office.dark.' + wakeNotice() + '.title') | translate }}</h2>
+            <p class="m-0">{{ ('office.dark.' + wakeNotice() + '.body') | translate }}</p>
+            <button type="button" class="btn btn-primary" [disabled]="wakeButtonState() !== 'normal'"
+              [class.is-loading]="wakeButtonState() !== 'normal'" (click)="wake()">
+              {{ wakeLabel() | translate }}
+            </button>
+            <p class="ao-paper__note m-0">{{ 'office.dark.note' | translate }}</p>
+          </section>
         }
-        <div class="ao-lobby" [class.py-3]="isDark()">
-          <app-building-lobby [isNight]="isDark()" />
-          <div class="ao-live" aria-live="polite">
-            @if (isDark()) {
-              <section class="ao-paper ao-paper--notice d-flex flex-column gap-2 p-3">
-                <span class="ao-paper__label">{{ 'office.dark.label' | translate }}</span>
-                <h2 class="m-0 fs-3 fw-normal">{{ ('office.dark.' + wakeNotice() + '.title') | translate }}</h2>
-                <p class="m-0">{{ ('office.dark.' + wakeNotice() + '.body') | translate }}</p>
-                <button type="button" class="btn btn-primary" [disabled]="wakeButtonState() !== 'normal'"
-                  [class.is-loading]="wakeButtonState() !== 'normal'" (click)="wake()">
-                  {{ wakeLabel() | translate }}
-                </button>
-                <p class="ao-paper__note m-0">{{ 'office.dark.note' | translate }}</p>
-              </section>
+      </div>
+      <section class="ao-building" [class.ao-building--night]="isDark()" [class.ao-scene--night]="isDark()">
+        <div class="ao-building__roof">
+          <app-building-roof />
+        </div>
+        <div class="ao-building__body">
+          @if (isDark()) {
+            @for (name of darkStoreys(); track $index) {
+              <div class="ao-storey flex-column align-items-start gap-2 pt-2">
+                @if (name) {
+                  <span class="ao-plaque ms-2">{{ name }}</span>
+                }
+                <app-office-night />
+              </div>
             }
+          } @else {
+            @for (storey of building(); track storey.floor.id) {
+              <app-storey [storey]="storey" />
+            }
+          }
+          <div class="ao-lobby">
+            <app-building-lobby [isNight]="isDark()" />
           </div>
         </div>
-      </div>
-      <div class="ao-building__street"></div>
-    </section>
+        <div class="ao-building__street"></div>
+      </section>
+    </div>
   </div>
 </main>
