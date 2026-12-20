@@ -152,6 +152,7 @@
 
 .ao-zone__floor {
     display: grid;
+    min-height: 9.625rem;
     grid-template-columns: repeat(auto-fill, 7.5rem);
     background: repeating-linear-gradient(
         var(--ao-wall) 0 3.125rem,
@@ -338,6 +339,11 @@
                 var(--ao-lobby-tile-alt) 0 50%
             )
             0 0/1.25rem 1.25rem;
+}
+
+.ao-lobby .ao-sprite {
+    max-width: 100%;
+    height: auto;
 }
 
 .ao-building__street {
