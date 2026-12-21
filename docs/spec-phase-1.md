@@ -245,7 +245,7 @@ Three things were left to check before programming phase 1; the rest belongs to 
 | Phase | What it adds | Open |
 | --- | --- | --- |
 | 1b · See everything | DeepSeek agents (OpenCode) and the automatic review in the office; see "Phase 1b" below | How OpenCode exposes its sessions; whether `claude agents --json --all` lists `claude -p` sessions |
-| 2 · Send | Task request in the room; the boss says "simple" or "complex"; the person confirms Opus or DeepSeek; `claude --bg` in the folder | Boss model; whether each room allows DeepSeek (proposal: no by default); worktrees (`worktree.bgIsolation`) |
+| 2 · Send | Task request in the room; the boss says "simple" or "complex"; the person confirms Opus or DeepSeek; `claude --bg` in the folder | — Designed in `docs/spec-phase-2.md` (21/12/2026) |
 | 3 · Create | "New project" creates the folder, the git repository and its room, inside a base folder | — |
 | 4 · Talk | Read what an agent answers and reply to it | The documentation does not explain how to send a message without a terminal; format of `claude logs` |
 | 5 · Notify | Each agent's report when it finishes, project board, daily email and immediate notice | Report format; the `server` agent does not mention OpenCode or email yet |
