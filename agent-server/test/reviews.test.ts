@@ -79,7 +79,7 @@ describe('readReviews', () => {
     return worktreesPath === undefined ? department : { ...department, worktreesPath };
   }
   function floorWith(department: DepartmentConfig): FloorConfig[] {
-    return [{ id: 'f', name: 'Floor', departments: [department] }];
+    return [{ id: 'f', name: 'Floor', style: 'office', departments: [department] }];
   }
   async function writeReview(folder: string, status: Record<string, unknown>): Promise<void> {
     const reviewFolder = join(folder, '.opencode', 'review');

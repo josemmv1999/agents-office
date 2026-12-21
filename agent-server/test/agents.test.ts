@@ -5,7 +5,8 @@ import type { FloorConfig } from '../src/config.ts';
 import type { OpenCodeResult, OpenCodeSession } from '../src/opencode.ts';
 
 function makeFloors(entries: [string, string][]): FloorConfig[] {
-  return [{ id: 'floor', name: 'Floor', departments: entries.map(([id, path]) => ({ id, name: id, path })) }];
+  const departments = entries.map(([id, path]) => ({ id, name: id, path }));
+  return [{ id: 'floor', name: 'Floor', style: 'office', departments }];
 }
 
 describe('parseCliAgents', () => {
@@ -149,6 +150,7 @@ describe('toOpenCodeAgents', () => {
       {
         id: 'f',
         name: 'Floor',
+        style: 'office',
         departments: [{ id: 'web', name: 'Web', path: web, worktreesPath: worktrees }],
       },
     ];
@@ -162,6 +164,7 @@ describe('toOpenCodeAgents', () => {
       {
         id: 'f',
         name: 'Floor',
+        style: 'office',
         departments: [{ id: 'web', name: 'Web', path: web, worktreesPath: worktrees }],
       },
     ];
@@ -176,6 +179,7 @@ describe('toOpenCodeAgents', () => {
       {
         id: 'f',
         name: 'Floor',
+        style: 'office',
         departments: [
           { id: 'agents', name: 'Agents', path: shared },
           { id: 'other', name: 'Other', path: resolve('projects', 'other'), worktreesPath: worktrees },
@@ -200,6 +204,24 @@ describe('toAgents and publicFloors', () => {
     expect(toAgents(parsed, config)).toEqual([
       { id: 'a', name: 'n', departmentId: 'web', engine: 'claude', state: 'done', waitingFor: null, startedAt: 5 },
     ]);
-    expect(publicFloors(config)).toEqual([{ id: 'floor', name: 'Floor', departments: [{ id: 'web', name: 'web' }] }]);
+    expect(publicFloors(config)).toEqual([
+      { id: 'floor', name: 'Floor', style: 'office', departments: [{ id: 'web', name: 'web' }] },
+    ]);
+  });
+
+  it('publicFloors returns the style and strips path and worktreesPath', () => {
+    const web = resolve('projects', 'web');
+    const worktrees = resolve('projects', 'web-wt');
+    const floors: FloorConfig[] = [
+      {
+        id: 'floor',
+        name: 'Floor',
+        style: 'library',
+        departments: [{ id: 'web', name: 'Web', path: web, worktreesPath: worktrees }],
+      },
+    ];
+    expect(publicFloors(floors)).toEqual([
+      { id: 'floor', name: 'Floor', style: 'library', departments: [{ id: 'web', name: 'Web' }] },
+    ]);
   });
 });

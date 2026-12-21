@@ -1,10 +1,10 @@
 import { readFileSync, statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
-import type { Department } from '@agent-office/shared';
+import { FLOOR_STYLES, type Department, type FloorStyle } from '@agent-office/shared';
 import { isRecord } from './guards.ts';
 
 export type DepartmentConfig = Department & { path: string; worktreesPath?: string };
-export interface FloorConfig { id: string; name: string; departments: DepartmentConfig[] }
+export interface FloorConfig { id: string; name: string; style: FloorStyle; departments: DepartmentConfig[] }
 export interface AppConfig {
   port: number;
   allowedOrigins: string[];
@@ -59,6 +59,15 @@ function parseName(value: unknown, label: string, errors: string[]): string | nu
   errors.push(`${label} must be a non-empty string`);
   return null;
 }
+function isFloorStyle(value: unknown): value is FloorStyle {
+  return typeof value === 'string' && FLOOR_STYLES.includes(value);
+}
+function parseStyle(value: unknown, label: string, errors: string[]): FloorStyle | null {
+  if (value === undefined) return 'office';
+  if (isFloorStyle(value)) return value;
+  errors.push(`${label} must be one of: ${FLOOR_STYLES.join(', ')}`);
+  return null;
+}
 function parsePath(value: unknown, label: string, kind: 'file' | 'directory', errors: string[]): string | null {
   if (typeof value !== 'string' || !isAbsolute(value)) {
     errors.push(`${label} must be an absolute path`);
@@ -105,6 +114,7 @@ function parseFloor(
   }
   const id = parseSlug(value.id, `${label}.id`, floorIds, errors);
   const name = parseName(value.name, `${label}.name`, errors);
+  const style = parseStyle(value.style, `${label}.style`, errors);
   if (!Array.isArray(value.departments)) {
     errors.push(`${label}.departments must be an array`);
     return null;
@@ -114,7 +124,7 @@ function parseFloor(
     const parsed = parseDepartment(department, `${label}.departments[${index}]`, roomIds, errors);
     if (parsed !== null) departments.push(parsed);
   });
-  return id === null || name === null ? null : { id, name, departments };
+  return id === null || name === null || style === null ? null : { id, name, style, departments };
 }
 export function validateConfig(value: unknown): AppConfig {
   if (!isRecord(value)) throw new ConfigError(['config must be an object']);

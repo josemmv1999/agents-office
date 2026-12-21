@@ -2,7 +2,13 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { ConfigError, loadConfig, validateConfig, type DepartmentConfig } from '../src/config.ts';
+import {
+  ConfigError,
+  loadConfig,
+  validateConfig,
+  type DepartmentConfig,
+  type FloorConfig,
+} from '../src/config.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'agent-office-'));
 writeFileSync(join(dir, 'file.txt'), 'x');
@@ -10,12 +16,13 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function validConfig() {
   const departments: DepartmentConfig[] = [{ id: 'web', name: 'Web', path: dir }];
+  const floor: FloorConfig = { id: 'opoplanner', name: 'OpoPlanner', style: 'office', departments };
   return {
     port: 4310,
     allowedOrigins: ['https://office.example'],
     claudePath: join(dir, 'file.txt'),
     opencodePath: join(dir, 'file.txt'),
-    floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments }],
+    floors: [floor],
   };
 }
 type Config = ReturnType<typeof validConfig>;
@@ -41,19 +48,37 @@ const invalidTopLevel: [string, Record<string, unknown>, RegExp][] = [
     { floors: [{ id: 'opoplanner', name: 'OpoPlanner', departments: [null] }] },
     /must be an object/,
   ],
+  [
+    'unknown floor style',
+    { floors: [{ id: 'opoplanner', name: 'OpoPlanner', style: 'attic', departments: [] }] },
+    /floors\[0\]\.style must be one of: office, library, study, classroom, parcels, forge, servers/,
+  ],
+  [
+    'null floor style',
+    { floors: [{ id: 'opoplanner', name: 'OpoPlanner', style: null, departments: [] }] },
+    /floors\[0\]\.style must be one of: office, library, study, classroom, parcels, forge, servers/,
+  ],
+  [
+    'numeric floor style',
+    { floors: [{ id: 'opoplanner', name: 'OpoPlanner', style: 7, departments: [] }] },
+    /floors\[0\]\.style must be one of: office, library, study, classroom, parcels, forge, servers/,
+  ],
 ];
 const invalidChanges: [string, (config: Config) => void, RegExp][] = [
   ['non-slug floor id', (c) => { c.floors[0]!.id = 'Opo Planner'; }, /slug/],
   ['non-slug department id', (c) => { c.floors[0]!.departments[0]!.id = 'Web_1'; }, /slug/],
   ['blank floor name', (c) => { c.floors[0]!.name = ''; }, /non-empty/],
   ['blank department name', (c) => { c.floors[0]!.departments[0]!.name = '   '; }, /non-empty/],
-  ['duplicate floor id', (c) => { c.floors.push({ id: 'opoplanner', name: 'Other', departments: [] }); }, /duplicated/],
+  ['duplicate floor id', (c) => {
+    c.floors.push({ id: 'opoplanner', name: 'Other', style: 'office', departments: [] });
+  }, /duplicated/],
   [
     'duplicate department id across floors',
     (c) => {
       c.floors.push({
         id: 'other',
         name: 'Other',
+        style: 'office',
         departments: [{ ...c.floors[0]!.departments[0]!, id: 'web' }],
       });
     },
@@ -91,6 +116,16 @@ describe('validateConfig', () => {
     const config = validConfig();
     config.floors[0]!.departments[0]!.worktreesPath = dir;
     expect(validateConfig(config)).toEqual(config);
+  });
+  it('defaults a floor without style to office', () => {
+    const { floors, ...config } = validConfig();
+    const floor = { id: floors[0]!.id, name: floors[0]!.name, departments: floors[0]!.departments };
+    expect(validateConfig({ ...config, floors: [floor] }).floors[0]!.style).toBe('office');
+  });
+  it('keeps a floor style from the list', () => {
+    const config = validConfig();
+    config.floors[0]!.style = 'forge';
+    expect(validateConfig(config).floors[0]!.style).toBe('forge');
   });
   it.each([[null], [{}], [{ floors: {} }]])('rejects %s as config', (value) => {
     expect(() => validateConfig(value)).toThrow(ConfigError);

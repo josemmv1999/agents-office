@@ -2,9 +2,10 @@ export type AgentState = 'working' | 'blocked' | 'done' | 'failed' | 'stopped';
 export type AgentEngine = 'claude' | 'opencode';
 export type ReviewPhase = 'checks' | 'reviewing' | 'fixing' | 'approved' | 'stopped';
 export type PcStatus = 'unknown' | 'online' | 'offline' | 'waking';
+export type FloorStyle = 'office' | 'library' | 'study' | 'classroom' | 'parcels' | 'forge' | 'servers';
 
 export interface Department { id: string; name: string }
-export interface Floor { id: string; name: string; departments: Department[] }
+export interface Floor { id: string; name: string; style: FloorStyle; departments: Department[] }
 
 export interface Agent {
   id: string;
@@ -43,6 +44,15 @@ const REVIEW_PHASE_FLAGS: Record<ReviewPhase, true> = {
   approved: true,
   stopped: true,
 };
+const FLOOR_STYLE_FLAGS: Record<FloorStyle, true> = {
+  office: true,
+  library: true,
+  study: true,
+  classroom: true,
+  parcels: true,
+  forge: true,
+  servers: true,
+};
 const API_ERROR_FLAGS: Record<ApiError['error'], true> = {
   cli: true,
   'pc-offline': true,
@@ -52,4 +62,5 @@ const API_ERROR_FLAGS: Record<ApiError['error'], true> = {
 };
 export const AGENT_STATES: readonly string[] = Object.keys(AGENT_STATE_FLAGS);
 export const REVIEW_PHASES: readonly string[] = Object.keys(REVIEW_PHASE_FLAGS);
+export const FLOOR_STYLES: readonly string[] = Object.keys(FLOOR_STYLE_FLAGS);
 export const API_ERRORS: readonly string[] = Object.keys(API_ERROR_FLAGS);

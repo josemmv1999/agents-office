@@ -6,7 +6,9 @@ import { createOfficeService } from '../src/office.ts';
 import type { OpenCodeResult } from '../src/opencode.ts';
 
 const web = resolve('projects', 'web');
-const floors: FloorConfig[] = [{ id: 'f', name: 'Floor', departments: [{ id: 'web', name: 'Web', path: web }] }];
+const floors: FloorConfig[] = [
+  { id: 'f', name: 'Floor', style: 'office', departments: [{ id: 'web', name: 'Web', path: web }] },
+];
 const keepAwake = { update: () => {} };
 const raw = JSON.stringify([
   { id: 'a', cwd: web, kind: 'background', startedAt: 10, state: 'working', name: 'agent' },
@@ -62,7 +64,9 @@ describe('createOfficeService', () => {
     expect(calls).toBe(1);
     expect(opencodeCalls).toBe(1);
     expect(first.agents.map((agent) => agent.id)).toEqual(['a']);
-    expect(first.floors).toEqual([{ id: 'f', name: 'Floor', departments: [{ id: 'web', name: 'Web' }] }]);
+    expect(first.floors).toEqual([
+      { id: 'f', name: 'Floor', style: 'office', departments: [{ id: 'web', name: 'Web' }] },
+    ]);
     expect(first.updatedAt).toBe(1000);
     now = 3999;
     expect(await service.getSnapshot()).toEqual(first);
