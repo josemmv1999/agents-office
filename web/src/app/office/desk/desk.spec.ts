@@ -90,4 +90,21 @@ describe('Desk', () => {
     const desk = root.querySelector('.ao-desk');
     expect(desk?.getAttribute('aria-label')).toBe('deepseek-agent, DeepSeek, trabajando');
   });
+
+  it('adds the ao-desk__sprite class to the SVG', async () => {
+    const root: HTMLElement = (await render(claudeAgent, 0)).nativeElement;
+    const svg = root.querySelector<SVGElement>('svg');
+    expect(svg?.classList.contains('ao-desk__sprite')).toBe(true);
+  });
+
+  it('puts the decoration inside ao-desk__decor and leaves the figure outside', async () => {
+    const root: HTMLElement = (await render(claudeAgent, 0)).nativeElement;
+    const decor = root.querySelector('.ao-desk__decor');
+    const figure = root.querySelector('g[transform="translate(1,6)"]');
+    if (!decor || !figure) {
+      throw new Error('missing decoration or figure');
+    }
+    expect(decor.querySelector('rect[x="16"][y="2"]')).not.toBeNull();
+    expect(decor.contains(figure)).toBe(false);
+  });
 });

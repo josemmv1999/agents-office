@@ -1,0 +1,83 @@
+// Estilo de cada planta. Se importa después de _pixel.scss. Cada estilo son cuatro sprites y cinco colores.
+
+$path: "/floor-styles" !default;
+
+@mixin floor-style($name, $carpet, $ink, $wall-base, $pillar) {
+    --ao-carpet: #{$carpet};
+    --ao-floor-ink: #{$ink};
+    --ao-wall-base: #{$wall-base};
+    --ao-pillar: #{$pillar};
+    --ao-wall-tile: url("#{$path}/#{$name}-wall.svg");
+    --ao-room-tile: url("#{$path}/#{$name}-room.svg");
+    --ao-furniture: url("#{$path}/#{$name}-furniture.svg");
+}
+
+// Oficina: el estilo por defecto. Mantiene el ciclo de cuadro, archivador y planta detrás de cada mesa.
+.ao-storey {
+    @include floor-style("office", #6b5f4c, #efe9da, #cfc6b0, #f4f0e6);
+}
+
+// Nombre, suelo, texto sobre el suelo, zócalo y pilar.
+$styles:
+    "library" #b07c46 #24160b #4f3521 #8a5f3a,
+    "study" #7f3636 #fbeedd #a8763a #f3dfae,
+    "classroom" #e4dfd0 #22333a #5b9aa6 #f4f0e6,
+    "parcels" #a09c93 #1b1b1a #5c4a40 #c9c4b8,
+    "forge" #33353d #e4e2da #8a3b22 #6a6e7a,
+    "servers" #d5dde6 #17223a #3a6fd8 #c9d3df;
+
+@each $name, $carpet, $ink, $wall-base, $pillar in $styles {
+    .ao-style--#{$name} {
+        @include floor-style($name, $carpet, $ink, $wall-base, $pillar);
+        --ao-desk-decor: url("#{$path}/#{$name}-decor.svg");
+    }
+}
+
+// El adorno del estilo sustituye al del ciclo de la oficina.
+.ao-storey[class*="ao-style--"]:not(.ao-style--office) .ao-desk__decor {
+    display: none;
+}
+
+.ao-zone__header {
+    background: var(--ao-wall-tile) 0 100% repeat-x;
+}
+
+.ao-zone__floor {
+    background: var(--ao-room-tile);
+}
+
+.ao-storey__landing,
+.ao-storey__reviews {
+    background:
+        var(--ao-room-tile) 0 2.75rem repeat-x,
+        var(--ao-wall-tile) 0 -0.375rem repeat-x,
+        var(--ao-carpet);
+}
+
+.ao-storey,
+.ao-storey .ao-desk {
+    color: var(--ao-floor-ink);
+}
+
+.ao-desk__sprite {
+    background: var(--ao-desk-decor, none) no-repeat;
+}
+
+// Mueble de la planta: ocupa el hueco de una mesa, detrás de la última.
+.ao-furniture {
+    width: 7.5rem;
+    height: 8.125rem;
+    background: var(--ao-furniture) no-repeat;
+}
+
+// En el móvil solo se ve en las salas vacías: con agentes añadiría una fila.
+@container (max-width: 40rem) {
+    .ao-furniture:not(:only-child) {
+        display: none;
+    }
+}
+
+// A oscuras todas las plantas son iguales.
+.ao-building--night .ao-storey__landing {
+    background: var(--ao-outside-night);
+}

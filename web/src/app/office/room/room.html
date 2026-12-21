@@ -7,5 +7,6 @@
     @for (agent of agents(); track agent.id; let slot = $index) {
       <app-desk [agent]="agent" [index]="startIndex() + slot" />
     }
+    <div class="ao-furniture"></div>
   </div>
 </div>
