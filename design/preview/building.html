@@ -11,7 +11,7 @@
         <style>
             body { margin: 0; font-family: "VT323", monospace; font-size: 1.25rem; }
             .sheet { max-width: 75rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; display: flex; flex-direction: column; gap: 2rem; }
-            .zone-head { height: 2.75rem; background: var(--ao-wall); }
+            .zone-head { height: 2.75rem; background: var(--ao-wall-tile) 0 100% repeat-x; }
             .state { height: 1.5rem; font-size: 1.125rem; }
             .boss { flex: 0 1 15.625rem; }
             .room { flex: 1 1 15rem; }
@@ -37,7 +37,7 @@
                     <img class="ao-sprite" src="../sprites/building-roof.svg" width="240" height="80" alt="Azotea" />
                 </div>
                 <div class="ao-building__body">
-                    <div class="ao-storey">
+                    <div class="ao-storey ao-style--library">
                         <div class="ao-whiteboard d-flex flex-wrap align-items-center gap-3 px-3 py-2">
                             <span class="fs-4">OpoPlanner, hoy:</span>
                             <span class="ao-state-ink--blocked fs-5">1 te espera</span>
