@@ -586,17 +586,26 @@
     display: none;
 }
 
+.ao-zone {
+    background:
+        var(--ao-wall-tile) 0 -0.375rem repeat-x,
+        var(--ao-carpet);
+}
+
 .ao-zone__header {
-    background: var(--ao-wall-tile) 0 100% repeat-x;
+    background: var(--ao-wall-tile) 0 -0.375rem repeat-x;
 }
 
 .ao-zone__floor {
     background: var(--ao-room-tile);
+    box-shadow: inset 0 -0.125rem 0 var(--ao-carpet);
 }
 
 .ao-storey__landing,
 .ao-storey__reviews {
     background:
+        linear-gradient(var(--ao-carpet) 0 100%) 0 12.25rem / 100% 0.25rem
+            no-repeat,
         var(--ao-room-tile) 0 2.75rem repeat-x,
         var(--ao-wall-tile) 0 -0.375rem repeat-x,
         var(--ao-carpet);

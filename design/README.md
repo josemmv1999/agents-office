@@ -69,7 +69,7 @@ five variables and points to its sprites in `sprites/floor-styles/`:
 
 | File | What it is | Size |
 | --- | --- | --- |
-| `<style>-wall.svg` | Wall behind the sign, repeats sideways | 120 × 50 (viewBox 24 × 10) |
+| `<style>-wall.svg` | Wall behind the sign, repeats sideways; its last rows go behind the desks | 120 × 56 (viewBox 24 × 11.2) |
 | `<style>-room.svg` | Wall, baseboard and floor of one row of desks, repeats both ways | 120 × 154 (viewBox 24 × 30.8) |
 | `<style>-decor.svg` | Ornament behind the monitor (every style but `office`) | 120 × 130, desk grid |
 | `<style>-furniture.svg` | Furniture piece after the last desk | 120 × 130, desk grid |
