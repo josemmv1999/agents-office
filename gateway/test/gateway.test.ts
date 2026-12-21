@@ -171,7 +171,7 @@ describe('gateway', () => {
   });
   it('proxies the office snapshot', async () => {
     const snapshot: OfficeSnapshot = {
-      floors: [{ id: 'f', name: 'F', departments: [{ id: 'd', name: 'D' }] }],
+      floors: [{ id: 'f', name: 'F', style: 'library', departments: [{ id: 'd', name: 'D' }] }],
       agents: [{
         id: 'a', name: 'agent', departmentId: 'd', engine: 'claude',
         state: 'working', waitingFor: null, startedAt: 10,

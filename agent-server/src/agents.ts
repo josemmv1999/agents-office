@@ -127,6 +127,7 @@ export function publicFloors(floors: readonly FloorConfig[]): Floor[] {
   return floors.map((floor) => ({
     id: floor.id,
     name: floor.name,
+    style: floor.style,
     departments: floor.departments.map(({ id, name }) => ({ id, name })),
   }));
 }
