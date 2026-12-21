@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { AgentState } from '@agent-office/shared';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { BuildingFloor } from '../office-store';
@@ -18,5 +18,6 @@ const STATES: readonly AgentState[] = ['working', 'blocked', 'done', 'failed', '
 })
 export class Storey {
   readonly storey = input.required<BuildingFloor>();
+  protected readonly style = computed(() => this.storey().floor.style ?? 'office');
   protected readonly states = STATES;
 }

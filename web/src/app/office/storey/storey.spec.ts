@@ -47,4 +47,23 @@ describe('Storey', () => {
     expect(landing.compareDocumentPosition(board)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(board.compareDocumentPosition(boss)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
+
+  it('sets the style class of the floor on the storey root', async () => {
+    const forge: BuildingFloor = { ...storey, floor: { ...floor, style: 'forge' } };
+    const root: HTMLElement = (await render(forge)).nativeElement;
+    expect(root.querySelector('.ao-style--forge')).not.toBeNull();
+  });
+
+  it('falls back to the office style when the floor has no style', async () => {
+    const legacyFloor = { ...floor, style: undefined } as unknown as Floor;
+    const root: HTMLElement = (await render({ ...storey, floor: legacyFloor })).nativeElement;
+    expect(root.querySelector('.ao-style--office')).not.toBeNull();
+  });
+
+  it('keeps the ao-storey class together with the style class', async () => {
+    const forge: BuildingFloor = { ...storey, floor: { ...floor, style: 'forge' } };
+    const root: HTMLElement = (await render(forge)).nativeElement;
+    const element = root.querySelector<HTMLElement>('.ao-storey');
+    expect(element?.classList.contains('ao-style--forge')).toBe(true);
+  });
 });
