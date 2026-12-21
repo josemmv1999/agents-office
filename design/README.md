@@ -9,6 +9,7 @@ The full phase 1 specification is in the document "agent-office · Phase 1 speci
 | -------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `sprites/`           | Pixel art SVGs, 1:1 with the mockup                                              | Copy the markup into the components' templates                   |
 | `theme/_tokens.scss` | Palette as CSS variables (`--bs-*` and `--ao-*`)                                 | `web/src/styles/`                                                |
+| `theme/_floor-styles.scss` | Walls, floor, furniture and ornament of each floor style                   | `web/src/styles/`, last                                          |
 | `theme/_pixel.scss`  | Bevelled Bootstrap buttons, scene, signs, blackboard, paper, LED, animations     | `web/src/styles/`, after Bootstrap                               |
 | `mockup/`            | The 5 mockup screens (`.dc.html`)                                                | Read only: structure and texts. They do not open outside the canvas |
 | `preview/`           | Page that shows everything together                                              | Open `preview/index.html` in the browser                         |
@@ -16,7 +17,7 @@ The full phase 1 specification is in the document "agent-office · Phase 1 speci
 `preview/theme.css` is generated. To regenerate it, from `design/`:
 
 ```
-npx sass --no-source-map theme/_pixel.scss preview/theme.css
+npx sass --no-source-map preview/theme.scss preview/theme.css
 ```
 
 ## Sprites
@@ -60,6 +61,26 @@ npx sass --no-source-map theme/_pixel.scss preview/theme.css
 - In the dark (`.ao-building--night`), each storey is a `.ao-plaque` with the floor name and `office-night.svg`; the
   lobby uses `building-lobby-night.svg`. The wake notice goes above the building, under the header.
 - The reception plate says "portería" in the sprite; in the app it is a translated text, like the desk plates.
+
+### Floor styles
+
+`preview/floor-styles.html` shows one storey per style. A style is a class on the storey, `ao-style--<style>`, that sets
+five variables and points to its sprites in `sprites/floor-styles/`:
+
+| File | What it is | Size |
+| --- | --- | --- |
+| `<style>-wall.svg` | Wall behind the sign, repeats sideways | 120 × 50 (viewBox 24 × 10) |
+| `<style>-room.svg` | Wall, baseboard and floor of one row of desks, repeats both ways | 120 × 154 (viewBox 24 × 30.8) |
+| `<style>-decor.svg` | Ornament behind the monitor (every style but `office`) | 120 × 130, desk grid |
+| `<style>-furniture.svg` | Furniture piece after the last desk | 120 × 130, desk grid |
+
+- They are CSS backgrounds, served from `/floor-styles/`, not inline markup: they have no variables or animations.
+- The last rows of the floor have no pattern: the state line is written there. Text on the floor uses
+  `--ao-floor-ink`, with at least 4.5 of contrast in every style.
+- `office` is the default. The other styles hide `.ao-desk__decor`, the inline ornament of the desk, and draw their own
+  as the background of `.ao-desk__sprite`.
+- The furniture is an empty `.ao-furniture` as the last child of `.ao-zone__floor`.
+- To add a style: its four sprites, a line in the `$styles` map and its name in the contract.
 
 ### How they are put together in Angular
 
