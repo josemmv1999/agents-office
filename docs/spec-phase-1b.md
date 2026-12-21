@@ -23,6 +23,7 @@ It is still read only. Nothing from phase 2 is brought forward: the office neith
 | Finished sessions | Running ones and the ones updated since 00:00 (PC local time) | Same window as the blackboard's day count |
 | DeepSeek look | Own fixed shirt and tie colors, outside the Claude cycle | Same sprites and poses; only the color variables change |
 | Review on the office | A board per floor, one reviewer sprite per PR, pose by phase | New sprites in `design/` before the web PRs |
+| Floor styles | Optional `style` per floor in the local configuration; only the room changes, not the agents | A project is recognized at a glance; no project names in the repository |
 
 ## What OpenCode returns
 
@@ -80,6 +81,10 @@ export interface Review {
   phase: ReviewPhase;
   updatedAt: number;       // Unix ms
 }
+
+export type FloorStyle = 'office' | 'library' | 'study' | 'classroom' | 'parcels' | 'forge' | 'servers';
+
+export interface Floor { id: string; name: string; style: FloorStyle; departments: Department[] }
 
 export interface OfficeSnapshot { floors: Floor[]; agents: Agent[]; reviews: Review[]; updatedAt: number }
 ```
@@ -214,6 +219,29 @@ With the PC `offline` or `waking`, the whole building is dark:
 - Vitest tests: each activity level, a tie keeping the configuration order, a floor moving up when an agent becomes
   `blocked`, the count of each floor, and the dark building without floors.
 
+## Floor styles
+
+Each floor has a style: its walls, floor, one furniture piece per room and one ornament behind each desk. The agents,
+the boss's office, the elevator, the signs and the boards are the same on every floor. In the dark all floors are equal.
+
+| Style | Idea |
+| --- | --- |
+| `office` | Modern office. The default one; it keeps the frame, cabinet and plant cycle behind the desks |
+| `library` | Library with wooden floor and bookshelves |
+| `study` | Reading room with carpet, corkboard and lamp |
+| `classroom` | Classroom with a blackboard |
+| `parcels` | Parcel room with brick walls and boxes |
+| `forge` | Stone and metal forge, with armor and a brazier |
+| `servers` | Server room |
+
+- **shared**: `FloorStyle`, `Floor.style` and the list `FLOOR_STYLES`, built like `REVIEW_PHASES`.
+- **agent-server**: optional `style` per floor in the local configuration. Missing: `office`. Not in the list: the
+  server does not start and says which floor is wrong. The snapshot always carries a style.
+- **web**: the storey has the class `ao-style--<style>`, each room ends with the furniture piece and the desk ornament
+  is hidden or replaced by CSS. Everything else is in `design/theme/_floor-styles.scss`. The sprites are served from
+  `web/public/floor-styles/`. A snapshot without style (an older agent-server) is drawn as `office`.
+- Below 40rem the furniture is only drawn in rooms without agents: with agents it would add an empty row.
+
 ## PR breakdown
 
 At most 400 lines each, tests included. Order: 1b-1 to 1b-5, then the building (1b-8 to 1b-12), then 1b-6 and 1b-7.
@@ -238,9 +266,18 @@ PR 1b-12 removes `selectedFloor`, `floorStateCounts` and `floorRooms` from the s
 style and the `office.floor` text: nothing uses them since 1b-10. `selectedFloorId` and `selectFloor` stay, for the
 elevator button.
 
+Then the floor styles, in this order: 1b-14, 1b-15 and 1b-16.
+
+| No. | Part | What it includes | Who |
+| --- | --- | --- | --- |
+| 1b-14 | design | Sprites and theme of the seven styles, `preview/floor-styles.html` | Opus |
+| 1b-15 | shared + agent-server | `FloorStyle` in the contract, `style` in the configuration and the snapshot | DeepSeek |
+| 1b-16 | web | Class per storey, furniture piece and desk ornament | DeepSeek |
+
 ## Installation
 
 - [ ] `opencodePath` and the `worktreesPath` of each department in agent-server's local configuration.
+- [ ] `style` of each floor in agent-server's local configuration.
 - [ ] OpenCode service with a Task Scheduler task "at logon" with the PC user: `opencode-cli.exe service start`, from
   the desktop app's `resources` folder. The command starts the service and returns at once (checked on 16/12/2026).
 
