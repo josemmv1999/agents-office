@@ -18,7 +18,12 @@ export interface PcClient {
 }
 export interface PcClientOptions { statusTimeoutMs?: number; officeTimeoutMs?: number }
 function isDepartment(value: unknown): value is Department {
-  return isRecord(value) && typeof value.id === 'string' && typeof value.name === 'string';
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.isGitRepo === 'boolean'
+  );
 }
 function isFloor(value: unknown): value is Floor {
   return (

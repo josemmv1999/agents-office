@@ -9,7 +9,9 @@ import {
   REQUEST_TIMEOUT_MS,
   WAKE_TIMEOUT_MS,
 } from './office-store';
-const floor: Floor = { id: 'floor', name: 'Floor', style: 'office', departments: [{ id: 'room', name: 'Room' }] };
+const floor: Floor = {
+  id: 'floor', name: 'Floor', style: 'office', departments: [{ id: 'room', name: 'Room', isGitRepo: true }],
+};
 const agent: Agent = {
   id: 'agent', name: 'agent', departmentId: 'room', engine: 'claude',
   state: 'working', waitingFor: null, startedAt: 10,
@@ -18,9 +20,12 @@ const snapshot: OfficeSnapshot = { floors: [floor], agents: [agent], reviews: []
 const secondFloor: Floor = { id: 'floor-2', name: 'Floor 2', style: 'office', departments: [] };
 const twoFloors: OfficeSnapshot = { floors: [floor, secondFloor], agents: [agent], reviews: [], updatedAt: 20 };
 const groupedFloor: Floor = {
-  id: 'floor', name: 'Floor', style: 'office', departments: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }],
+  id: 'floor', name: 'Floor', style: 'office',
+  departments: [{ id: 'a', name: 'A', isGitRepo: true }, { id: 'b', name: 'B', isGitRepo: true }],
 };
-const otherFloor: Floor = { id: 'other', name: 'Other', style: 'office', departments: [{ id: 'c', name: 'C' }] };
+const otherFloor: Floor = {
+  id: 'other', name: 'Other', style: 'office', departments: [{ id: 'c', name: 'C', isGitRepo: true }],
+};
 const groupedAgents: Agent[] = [
   { ...agent, id: 'a1', name: 'a1', departmentId: 'a', state: 'working' },
   { ...agent, id: 'a2', name: 'a2', departmentId: 'a', state: 'blocked' },
@@ -30,8 +35,12 @@ const groupedAgents: Agent[] = [
 const groupedSnapshot: OfficeSnapshot = {
   floors: [groupedFloor, otherFloor], agents: groupedAgents, reviews: [], updatedAt: 20,
 };
-const activityFloorA: Floor = { id: 'floor-a', name: 'A', style: 'office', departments: [{ id: 'room-a', name: 'A' }] };
-const activityFloorB: Floor = { id: 'floor-b', name: 'B', style: 'office', departments: [{ id: 'room-b', name: 'B' }] };
+const activityFloorA: Floor = {
+  id: 'floor-a', name: 'A', style: 'office', departments: [{ id: 'room-a', name: 'A', isGitRepo: true }],
+};
+const activityFloorB: Floor = {
+  id: 'floor-b', name: 'B', style: 'office', departments: [{ id: 'room-b', name: 'B', isGitRepo: true }],
+};
 function agentIn(departmentId: string, state: AgentState, id = departmentId): Agent {
   return {
     id, name: id, departmentId, engine: 'claude', state, waitingFor: null, startedAt: 10,

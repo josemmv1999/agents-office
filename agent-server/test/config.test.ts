@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -15,7 +15,7 @@ writeFileSync(join(dir, 'file.txt'), 'x');
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function validConfig() {
-  const departments: DepartmentConfig[] = [{ id: 'web', name: 'Web', path: dir }];
+  const departments: DepartmentConfig[] = [{ id: 'web', name: 'Web', isGitRepo: false, path: dir }];
   const floor: FloorConfig = { id: 'opoplanner', name: 'OpoPlanner', style: 'office', departments };
   return {
     port: 4310,
@@ -139,6 +139,12 @@ describe('validateConfig', () => {
     expect(() => validateConfig(config)).toThrow(message);
   });
 });
+function loadWithDepartmentFolder(name: string): boolean {
+  const config = validConfig();
+  config.floors[0]!.departments[0]!.path = join(dir, name);
+  writeFileSync(join(dir, `${name}.json`), JSON.stringify(config));
+  return loadConfig(join(dir, `${name}.json`)).floors[0]!.departments[0]!.isGitRepo;
+}
 const invalidFiles: [string, string | undefined, RegExp][] = [
   ['invalid JSON', '{', /not valid JSON/],
   ['missing file', undefined, /cannot read/],
@@ -148,6 +154,19 @@ describe('loadConfig', () => {
     const file = join(dir, 'valid.json');
     writeFileSync(file, JSON.stringify(validConfig()));
     expect(loadConfig(file)).toEqual(validConfig());
+  });
+  it('sets isGitRepo true with a .git directory', () => {
+    mkdirSync(join(dir, 'git-dir', '.git'), { recursive: true });
+    expect(loadWithDepartmentFolder('git-dir')).toBe(true);
+  });
+  it('sets isGitRepo true with a .git file', () => {
+    mkdirSync(join(dir, 'git-file'));
+    writeFileSync(join(dir, 'git-file', '.git'), 'gitdir: elsewhere');
+    expect(loadWithDepartmentFolder('git-file')).toBe(true);
+  });
+  it('sets isGitRepo false without .git', () => {
+    mkdirSync(join(dir, 'no-git'));
+    expect(loadWithDepartmentFolder('no-git')).toBe(false);
   });
   it.each(invalidFiles)('rejects %s', (label, contents, message) => {
     const file = join(dir, `${label}.json`);

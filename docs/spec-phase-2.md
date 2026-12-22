@@ -222,7 +222,8 @@ At most 400 lines each, tests included, in this order. 2-6 can go at any moment 
 | No. | Part | What it includes | Who |
 | --- | --- | --- | --- |
 | 2-1 | shared + agent-server | Suggestion contract, body reading, rules, boss and `POST /api/suggestions` | DeepSeek |
-| 2-2 | shared + agent-server | Task contract, `isGitRepo`, repeated requests, Claude launch and `POST /api/tasks` | DeepSeek |
+| 2-2a | shared + agent-server | Task contract, `isGitRepo`, repeated requests and Claude launch | DeepSeek |
+| 2-2b | agent-server | Office refresh, launcher wiring and `POST /api/tasks` | DeepSeek |
 | 2-3 | agent-server | Worktrees (`worktreesPath`, `worktreeFiles`) and OpenCode launch | DeepSeek |
 | 2-4 | agent-server | Stop for both engines | DeepSeek |
 | 2-5 | gateway | The three `POST` forwarded | DeepSeek |

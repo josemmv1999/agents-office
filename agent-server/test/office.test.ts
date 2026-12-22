@@ -7,7 +7,7 @@ import type { OpenCodeResult } from '../src/opencode.ts';
 
 const web = resolve('projects', 'web');
 const floors: FloorConfig[] = [
-  { id: 'f', name: 'Floor', style: 'office', departments: [{ id: 'web', name: 'Web', path: web }] },
+  { id: 'f', name: 'Floor', style: 'office', departments: [{ id: 'web', name: 'Web', path: web, isGitRepo: true }] },
 ];
 const keepAwake = { update: () => {} };
 const raw = JSON.stringify([
@@ -65,7 +65,7 @@ describe('createOfficeService', () => {
     expect(opencodeCalls).toBe(1);
     expect(first.agents.map((agent) => agent.id)).toEqual(['a']);
     expect(first.floors).toEqual([
-      { id: 'f', name: 'Floor', style: 'office', departments: [{ id: 'web', name: 'Web' }] },
+      { id: 'f', name: 'Floor', style: 'office', departments: [{ id: 'web', name: 'Web', isGitRepo: true }] },
     ]);
     expect(first.updatedAt).toBe(1000);
     now = 3999;

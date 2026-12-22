@@ -1,5 +1,5 @@
-import { readFileSync, statSync } from 'node:fs';
-import { isAbsolute } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { isAbsolute, join } from 'node:path';
 import { FLOOR_STYLES, type Department, type FloorStyle } from '@agent-office/shared';
 import { isRecord } from './guards.ts';
 
@@ -99,7 +99,8 @@ function parseDepartment(value: unknown, label: string, ids: Set<string>, errors
   ) {
     return null;
   }
-  return worktreesPath === undefined ? { id, name, path } : { id, name, path, worktreesPath };
+  const isGitRepo = existsSync(join(path, '.git'));
+  return worktreesPath === undefined ? { id, name, isGitRepo, path } : { id, name, isGitRepo, path, worktreesPath };
 }
 function parseFloor(
   value: unknown,
