@@ -84,14 +84,12 @@ it('launches with fixed options, a timeout and the department folder', async () 
     shell: false, windowsHide: true, timeout: LAUNCH_TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024, cwd: 'C:\\web',
   });
 });
-
 it('keeps stderr on a launch failure', () => {
   const failure = Object.assign(new Error('failed'), { code: 1 });
   return expect(runFailing(failure, 'Workspace not trusted')).rejects.toMatchObject({
     stderr: 'Workspace not trusted',
   });
 });
-
 it('rejects when the launch does not answer', () => {
   const failure = Object.assign(new Error('not found'), { code: 'ENOENT' });
   return expect(runFailing(failure)).rejects.toThrow('not found');

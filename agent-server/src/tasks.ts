@@ -32,8 +32,10 @@ export function claudeLaunchArgs(name: string, task: string, isGitRepo: boolean)
 
 export type TaskErrorCode = 'not-found' | 'untrusted' | 'launch';
 export class TaskError extends Error {
-  constructor(readonly code: TaskErrorCode) {
+  readonly code: TaskErrorCode;
+  constructor(code: TaskErrorCode) {
     super(code);
+    this.code = code;
   }
 }
 
