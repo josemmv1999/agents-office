@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { suggest } from './boss.ts';
 import { ConfigError, loadConfig } from './config.ts';
 import { createKeepAwake } from './keep-awake.ts';
 import { createOfficeService } from './office.ts';
@@ -16,7 +17,11 @@ try {
     floors: config.floors,
     keepAwake,
   });
-  await startServer(config.port, { allowedOrigins: config.allowedOrigins, getOffice: office.getSnapshot });
+  await startServer(config.port, {
+    allowedOrigins: config.allowedOrigins,
+    getOffice: office.getSnapshot,
+    suggest: (task) => suggest(config.claudePath, task),
+  });
   const poll = () => {
     office.getSnapshot().catch(() => console.error('Office poll failed'));
   };

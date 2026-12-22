@@ -29,7 +29,15 @@ export interface Review {
 
 export interface OfficeSnapshot { floors: Floor[]; agents: Agent[]; reviews: Review[]; updatedAt: number }
 export interface PcStatusResponse { status: PcStatus }
-export interface ApiError { error: 'cli' | 'pc-offline' | 'origin' | 'not-found' | 'wake' }
+export interface SuggestionRequest { task: string }
+export interface Suggestion {
+  engine: AgentEngine;
+  source: 'rule' | 'boss';
+  reason: string | null;
+}
+export interface ApiError {
+  error: 'cli' | 'pc-offline' | 'origin' | 'not-found' | 'wake' | 'invalid';
+}
 const AGENT_STATE_FLAGS: Record<AgentState, true> = {
   working: true,
   blocked: true,
@@ -59,6 +67,7 @@ const API_ERROR_FLAGS: Record<ApiError['error'], true> = {
   origin: true,
   'not-found': true,
   wake: true,
+  invalid: true,
 };
 export const AGENT_STATES: readonly string[] = Object.keys(AGENT_STATE_FLAGS);
 export const REVIEW_PHASES: readonly string[] = Object.keys(REVIEW_PHASE_FLAGS);
