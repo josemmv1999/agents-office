@@ -171,7 +171,7 @@ describe('gateway', () => {
   });
   it('proxies the office snapshot', async () => {
     const snapshot: OfficeSnapshot = {
-      floors: [{ id: 'f', name: 'F', style: 'library', departments: [{ id: 'd', name: 'D' }] }],
+      floors: [{ id: 'f', name: 'F', style: 'library', departments: [{ id: 'd', name: 'D', isGitRepo: true }] }],
       agents: [{
         id: 'a', name: 'agent', departmentId: 'd', engine: 'claude',
         state: 'working', waitingFor: null, startedAt: 10,
@@ -191,6 +191,12 @@ describe('gateway', () => {
   it('returns 503 when the office body is not an OfficeSnapshot', async () => {
     const reply = { status: 200, body: '{"bad":true}' };
     const { url } = await startGateway(await startFakePc(reply));
+    expect(await call(url, '/api/office')).toEqual({ status: 503, body: { error: 'pc-offline' } });
+  });
+  it('returns 503 when a department has no isGitRepo boolean', async () => {
+    const body = '{"floors":[{"id":"f","name":"F","style":"office","departments":[{"id":"d","name":"D"}]}],' +
+      '"agents":[],"reviews":[],"updatedAt":1}';
+    const { url } = await startGateway(await startFakePc({ status: 200, body }));
     expect(await call(url, '/api/office')).toEqual({ status: 503, body: { error: 'pc-offline' } });
   });
   it('returns 503 when the office body is not JSON', async () => {

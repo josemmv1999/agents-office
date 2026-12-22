@@ -15,6 +15,19 @@ export function runAgentsCli(claudePath: string): Promise<string> {
   });
 }
 
+export const LAUNCH_TIMEOUT_MS = 20_000;
+
+export function runClaudeLaunch(claudePath: string, cwd: string, args: readonly string[]): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile(
+      claudePath,
+      [...args],
+      { shell: false, windowsHide: true, timeout: LAUNCH_TIMEOUT_MS, maxBuffer: MAX_BUFFER, cwd },
+      (error, stdout, stderr) => (error ? reject(Object.assign(error, { stderr })) : resolve(stdout)),
+    );
+  });
+}
+
 export const BOSS_TIMEOUT_MS = 30_000;
 
 export function runBossCli(claudePath: string, args: readonly string[]): Promise<string> {

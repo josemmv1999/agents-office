@@ -128,6 +128,6 @@ export function publicFloors(floors: readonly FloorConfig[]): Floor[] {
     id: floor.id,
     name: floor.name,
     style: floor.style,
-    departments: floor.departments.map(({ id, name }) => ({ id, name })),
+    departments: floor.departments.map(({ id, name, isGitRepo }) => ({ id, name, isGitRepo })),
   }));
 }

@@ -6,7 +6,9 @@ import { TRANSLATIONS } from '../../i18n';
 import type { BuildingFloor } from '../office-store';
 import { Storey } from './storey';
 
-const floor: Floor = { id: 'floor', name: 'Floor', style: 'office', departments: [{ id: 'room', name: 'Room' }] };
+const floor: Floor = {
+  id: 'floor', name: 'Floor', style: 'office', departments: [{ id: 'room', name: 'Room', isGitRepo: true }],
+};
 const storey: BuildingFloor = {
   floor,
   activity: 'empty',

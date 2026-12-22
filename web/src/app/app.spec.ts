@@ -9,10 +9,11 @@ import { TRANSLATIONS } from './i18n';
 import { POLL_INTERVAL_MS } from './office/office-store';
 
 const floorA: Floor = {
-  id: 'floor-a', name: 'OpoPlanner', style: 'office', departments: [{ id: 'room-a', name: 'Sala A' }],
+  id: 'floor-a', name: 'OpoPlanner', style: 'office', departments: [{ id: 'room-a', name: 'Sala A', isGitRepo: true }],
 };
 const floorB: Floor = {
-  id: 'floor-b', name: 'Agents Office', style: 'office', departments: [{ id: 'room-b', name: 'Sala B' }],
+  id: 'floor-b', name: 'Agents Office', style: 'office',
+  departments: [{ id: 'room-b', name: 'Sala B', isGitRepo: true }],
 };
 const agent: Agent = {
   id: 'agent-b', name: null, departmentId: 'room-b', engine: 'claude', state: 'blocked',

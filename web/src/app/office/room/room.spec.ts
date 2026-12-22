@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TRANSLATIONS } from '../../i18n';
 import { Room } from './room';
 
-const department: Department = { id: 'room', name: 'Room' };
+const department: Department = { id: 'room', name: 'Room', isGitRepo: true };
 const agentA: Agent = {
   id: 'a', name: 'agent-a', departmentId: 'room', engine: 'claude',
   state: 'working', waitingFor: null, startedAt: 10,
