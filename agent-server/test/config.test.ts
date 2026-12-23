@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   ConfigError,
@@ -15,7 +15,9 @@ writeFileSync(join(dir, 'file.txt'), 'x');
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function validConfig() {
-  const departments: DepartmentConfig[] = [{ id: 'web', name: 'Web', isGitRepo: false, path: dir }];
+  const departments: DepartmentConfig[] = [
+    { id: 'web', name: 'Web', isGitRepo: false, path: dir, worktreesPath: join(dir, 'worktrees'), worktreeFiles: [] },
+  ];
   const floor: FloorConfig = { id: 'opoplanner', name: 'OpoPlanner', style: 'office', departments };
   return {
     port: 4310,
@@ -64,6 +66,7 @@ const invalidTopLevel: [string, Record<string, unknown>, RegExp][] = [
     /floors\[0\]\.style must be one of: office, library, study, classroom, parcels, forge, servers/,
   ],
 ];
+const setFiles = (files: string[]) => (c: Config) => { c.floors[0]!.departments[0]!.worktreeFiles = files; };
 const invalidChanges: [string, (config: Config) => void, RegExp][] = [
   ['non-slug floor id', (c) => { c.floors[0]!.id = 'Opo Planner'; }, /slug/],
   ['non-slug department id', (c) => { c.floors[0]!.departments[0]!.id = 'Web_1'; }, /slug/],
@@ -93,15 +96,15 @@ const invalidChanges: [string, (config: Config) => void, RegExp][] = [
     /absolute path/,
   ],
   [
-    'missing worktreesPath',
-    (c) => { c.floors[0]!.departments[0]!.worktreesPath = join(dir, 'missing'); },
-    /does not exist/,
-  ],
-  [
     'file worktreesPath',
     (c) => { c.floors[0]!.departments[0]!.worktreesPath = join(dir, 'file.txt'); },
     /not a directory/,
   ],
+  ['absolute worktreeFiles entry', setFiles([join(dir, 'file.txt')]), /worktreeFiles\[0\].*path inside/],
+  ['worktreeFiles leaving the department', setFiles(['ignored.txt', '../outside']), /worktreeFiles\[1\].*path inside/],
+  ['worktreeFiles entry at the folder itself', setFiles(['.']), /worktreeFiles\[0\].*path inside/],
+  ['worktreeFiles entry with .. inside', setFiles(['a/../inside']), /worktreeFiles\[0\].*path inside/],
+  ['empty worktreeFiles entry', setFiles(['   ']), /worktreeFiles\[0\].*non-empty string/],
 ];
 describe('validateConfig', () => {
   it('accepts a valid config', () => {
@@ -116,6 +119,44 @@ describe('validateConfig', () => {
     const config = validConfig();
     config.floors[0]!.departments[0]!.worktreesPath = dir;
     expect(validateConfig(config)).toEqual(config);
+  });
+  it('accepts a worktreesPath that does not exist yet', () => {
+    const config = validConfig();
+    config.floors[0]!.departments[0]!.worktreesPath = join(dir, 'not-created');
+    expect(validateConfig(config)).toEqual(config);
+  });
+  it('defaults worktreesPath to the department path plus -wt', () => {
+    const config = validConfig();
+    const { id, name, path, worktreeFiles } = config.floors[0]!.departments[0]!;
+    const floor = { ...config.floors[0]!, departments: [{ id, name, path, worktreeFiles }] };
+    const result = validateConfig({ ...config, floors: [floor] });
+    expect(result.floors[0]!.departments[0]!.worktreesPath).toBe(`${path}-wt`);
+  });
+  it('normalizes a trailing separator before the default worktreesPath', () => {
+    const config = validConfig();
+    const { id, name, worktreeFiles } = config.floors[0]!.departments[0]!;
+    const path = `${dir}${sep}`;
+    const floor = { ...config.floors[0]!, departments: [{ id, name, path, worktreeFiles }] };
+    const result = validateConfig({ ...config, floors: [floor] });
+    expect(result.floors[0]!.departments[0]!.worktreesPath).toBe(`${dir}-wt`);
+  });
+  it('defaults worktreeFiles to an empty list', () => {
+    const config = validConfig();
+    const { id, name, path, worktreesPath } = config.floors[0]!.departments[0]!;
+    const floor = { ...config.floors[0]!, departments: [{ id, name, path, worktreesPath }] };
+    const result = validateConfig({ ...config, floors: [floor] });
+    expect(result.floors[0]!.departments[0]!.worktreeFiles).toEqual([]);
+  });
+  it('keeps worktreeFiles paths inside the department', () => {
+    const config = validConfig();
+    config.floors[0]!.departments[0]!.worktreeFiles = ['ignored.txt', '.opencode/review'];
+    expect(validateConfig(config)).toEqual(config);
+  });
+  it('rejects worktreeFiles that is not an array', () => {
+    const config = validConfig();
+    const department = { ...config.floors[0]!.departments[0]!, worktreeFiles: 'ignored.txt' };
+    const floor = { ...config.floors[0]!, departments: [department] };
+    expect(() => validateConfig({ ...config, floors: [floor] })).toThrow(/worktreeFiles must be an array/);
   });
   it('defaults a floor without style to office', () => {
     const { floors, ...config } = validConfig();

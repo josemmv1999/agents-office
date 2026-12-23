@@ -1,11 +1,16 @@
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { assignDepartment, parseCliAgents, publicFloors, toAgents, toOpenCodeAgents } from '../src/agents.ts';
-import type { FloorConfig } from '../src/config.ts';
+import type { DepartmentConfig, FloorConfig } from '../src/config.ts';
 import type { OpenCodeResult, OpenCodeSession } from '../src/opencode.ts';
 
+function department(
+  id: string, name: string, path: string, worktreesPath = `${path}-wt`, isGitRepo = true,
+): DepartmentConfig {
+  return { id, name, isGitRepo, path, worktreesPath, worktreeFiles: [] };
+}
 function makeFloors(entries: [string, string][]): FloorConfig[] {
-  const departments = entries.map(([id, path]) => ({ id, name: id, isGitRepo: true, path }));
+  const departments = entries.map(([id, path]) => department(id, id, path));
   return [{ id: 'floor', name: 'Floor', style: 'office', departments }];
 }
 
@@ -151,7 +156,7 @@ describe('toOpenCodeAgents', () => {
         id: 'f',
         name: 'Floor',
         style: 'office',
-        departments: [{ id: 'web', name: 'Web', isGitRepo: true, path: web, worktreesPath: worktrees }],
+        departments: [department('web', 'Web', web, worktrees)],
       },
     ];
     const [agent] = map(session({ directory: resolve(worktrees, 'task') }), [], [], floors);
@@ -165,7 +170,7 @@ describe('toOpenCodeAgents', () => {
         id: 'f',
         name: 'Floor',
         style: 'office',
-        departments: [{ id: 'web', name: 'Web', isGitRepo: true, path: web, worktreesPath: worktrees }],
+        departments: [department('web', 'Web', web, worktrees)],
       },
     ];
     const agent = map(session({ directory: resolve('projects', 'other') }), [], [], floors);
@@ -181,8 +186,8 @@ describe('toOpenCodeAgents', () => {
         name: 'Floor',
         style: 'office',
         departments: [
-          { id: 'agents', name: 'Agents', isGitRepo: true, path: shared },
-          { id: 'other', name: 'Other', isGitRepo: true, path: resolve('projects', 'other'), worktreesPath: worktrees },
+          department('agents', 'Agents', shared),
+          department('other', 'Other', resolve('projects', 'other'), worktrees),
         ],
       },
     ];
@@ -217,7 +222,7 @@ describe('toAgents and publicFloors', () => {
         id: 'floor',
         name: 'Floor',
         style: 'library',
-        departments: [{ id: 'web', name: 'Web', isGitRepo: false, path: web, worktreesPath: worktrees }],
+        departments: [department('web', 'Web', web, worktrees, false)],
       },
     ];
     expect(publicFloors(floors)).toEqual([

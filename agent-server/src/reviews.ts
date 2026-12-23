@@ -48,12 +48,13 @@ async function readDirectory(path: string): Promise<Dirent[]> {
 }
 async function departmentReviewFiles(department: DepartmentConfig): Promise<ReviewFile[]> {
   const own = { departmentId: department.id, file: statusFile(department.path) };
-  const worktreesPath = department.worktreesPath;
-  if (worktreesPath === undefined) return [own];
-  const entries = await readDirectory(worktreesPath);
+  const entries = await readDirectory(department.worktreesPath);
   const worktrees = entries
     .filter((entry) => entry.isDirectory())
-    .map((entry) => ({ departmentId: department.id, file: statusFile(join(worktreesPath, entry.name)) }));
+    .map((entry) => ({
+      departmentId: department.id,
+      file: statusFile(join(department.worktreesPath, entry.name)),
+    }));
   return [own, ...worktrees];
 }
 async function readReviewFile({ departmentId, file }: ReviewFile): Promise<Review | null> {

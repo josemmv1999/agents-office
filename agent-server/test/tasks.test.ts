@@ -19,7 +19,10 @@ const TASK: TaskRequest = {
   requestId: '123e4567-e89b-12d3-a456-426614174000', departmentId: 'web', engine: 'claude', task: 'Cambia el color',
 };
 const floors: FloorConfig[] = [{ id: 'f', name: 'Floor', style: 'office',
-  departments: [{ id: 'web', name: 'Web', isGitRepo: true, path: 'C:\\projects\\web' }] }];
+  departments: [{
+    id: 'web', name: 'Web', isGitRepo: true, path: 'C:\\projects\\web',
+    worktreesPath: 'C:\\projects\\web-wt', worktreeFiles: [],
+  }] }];
 function capture(reply = REAL_OUTPUT) {
   const calls: { claudePath: string; cwd: string; args: readonly string[] }[] = [];
   const run: TaskRunner = async (claudePath, cwd, args) => { calls.push({ claudePath, cwd, args }); return reply; };
