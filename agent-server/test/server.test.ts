@@ -1,18 +1,23 @@
 import type { Server } from 'node:http';
-import type { OfficeSnapshot, Suggestion } from '@agent-office/shared';
+import type { OfficeSnapshot, Suggestion, TaskRequest, TaskResponse } from '@agent-office/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { startServer } from '../src/server.ts';
+import { TaskError, type TaskErrorCode } from '../src/tasks.ts';
 
 const servers: Server[] = [];
 const ORIGIN = 'https://office.example';
 const POST_HEADERS = { 'content-type': 'application/json', origin: ORIGIN };
 const DEFAULT_SUGGESTION: Suggestion = { engine: 'opencode', source: 'boss', reason: 'Tarea pequeña' };
+const TASK_BODY = {
+  requestId: '123e4567-e89b-12d3-a456-426614174000', departmentId: 'web', engine: 'claude', task: 'Cambia algo',
+};
 
 async function start(
   getOffice: () => Promise<OfficeSnapshot> = async () => ({ floors: [], agents: [], reviews: [], updatedAt: 1 }),
   suggest: (task: string) => Promise<Suggestion> = async () => DEFAULT_SUGGESTION,
+  launchTask: (request: TaskRequest) => Promise<TaskResponse> = async () => ({ agentId: 'd835bca8' }),
 ) {
-  const server = await startServer(0, { allowedOrigins: [ORIGIN], getOffice, suggest });
+  const server = await startServer(0, { allowedOrigins: [ORIGIN], getOffice, suggest, launchTask });
   servers.push(server);
   const address = server.address();
   if (address === null || typeof address === 'string') throw new Error('Expected TCP address');
@@ -36,6 +41,17 @@ async function postSuggestion(
 async function expectInvalid(body: string | Uint8Array, headers?: Record<string, string>) {
   const { url } = await start();
   expect(await postSuggestion(url, body, headers)).toEqual({ status: 400, body: { error: 'invalid' } });
+}
+
+async function postTask(url: string, body: string | Uint8Array) {
+  const response = await fetch(`${url}/api/tasks`, { method: 'POST', headers: POST_HEADERS, body });
+  return { status: response.status, body: await response.json() };
+}
+
+async function expectTaskInvalid(overrides: Partial<Record<keyof typeof TASK_BODY, unknown>>) {
+  const { url } = await start();
+  const body = JSON.stringify({ ...TASK_BODY, ...overrides });
+  expect(await postTask(url, body)).toEqual({ status: 400, body: { error: 'invalid' } });
 }
 
 afterEach(async () => {
@@ -122,5 +138,40 @@ describe('agent-server', () => {
     expect(result).toEqual({ status: 502, body: { error: 'cli' } });
     expect(JSON.stringify(result.body)).not.toContain(task);
     expect(spy.mock.calls).toEqual([['Boss query failed: ETIMEDOUT']]);
+  });
+  it('accepts a task and starts it with the trimmed task', async () => {
+    const requests: TaskRequest[] = [];
+    const { url } = await start(undefined, undefined, async (request) => {
+      requests.push(request);
+      return { agentId: 'd835bca8' };
+    });
+    const result = await postTask(url, JSON.stringify({ ...TASK_BODY, task: '  Cambia algo  ' }));
+    expect(result).toEqual({ status: 202, body: { agentId: 'd835bca8' } });
+    expect(requests).toEqual([{ ...TASK_BODY, task: 'Cambia algo' }]);
+  });
+  it('rejects a requestId that is not a UUID', () => expectTaskInvalid({ requestId: 'not-a-uuid' }));
+  it('rejects a departmentId that is not a string', () => expectTaskInvalid({ departmentId: 5 }));
+  it('rejects an unknown engine', () => expectTaskInvalid({ engine: 'gpt' }));
+  it('rejects an empty task', () => expectTaskInvalid({ task: '   ' }));
+  const taskErrors: [TaskErrorCode, number][] = [
+    ['not-found', 404],
+    ['untrusted', 409],
+    ['launch', 502],
+  ];
+  it.each(taskErrors)('maps TaskError %s to %d', async (code, status) => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { url } = await start(undefined, undefined, async () => { throw new TaskError(code); });
+    expect(await postTask(url, JSON.stringify(TASK_BODY))).toEqual({ status, body: { error: code } });
+    expect(spy.mock.calls).toEqual([[`Agent launch failed: ${code}`]]);
+  });
+  it('returns 502 launch for another error without exposing or logging the task', async () => {
+    const task = 'texto secreto de la tarea';
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = Object.assign(new Error(`output ${task}`), { code: 'ETIMEDOUT' });
+    const { url } = await start(undefined, undefined, async () => { throw error; });
+    const result = await postTask(url, JSON.stringify({ ...TASK_BODY, task }));
+    expect(result).toEqual({ status: 502, body: { error: 'launch' } });
+    expect(JSON.stringify(result.body)).not.toContain(task);
+    expect(spy.mock.calls).toEqual([['Agent launch failed: ETIMEDOUT']]);
   });
 });
