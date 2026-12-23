@@ -6,8 +6,10 @@ import { createOfficeService } from '../src/office.ts';
 import type { OpenCodeResult } from '../src/opencode.ts';
 
 const web = resolve('projects', 'web');
+const webWt = resolve('projects', 'web-wt');
 const floors: FloorConfig[] = [
-  { id: 'f', name: 'Floor', style: 'office', departments: [{ id: 'web', name: 'Web', path: web, isGitRepo: true }] },
+  { id: 'f', name: 'Floor', style: 'office',
+    departments: [{ id: 'web', name: 'Web', path: web, isGitRepo: true, worktreesPath: webWt, worktreeFiles: [] }] },
 ];
 const keepAwake = { update: () => {} };
 const raw = JSON.stringify([

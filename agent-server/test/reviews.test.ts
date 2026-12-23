@@ -74,9 +74,8 @@ describe('readReviews', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  function webDepartment(worktreesPath?: string): DepartmentConfig {
-    const department = { id: 'web', name: 'Web', path: join(root, 'web') };
-    return worktreesPath === undefined ? department : { ...department, worktreesPath };
+  function webDepartment(worktreesPath = join(root, 'worktrees')): DepartmentConfig {
+    return { id: 'web', name: 'Web', isGitRepo: false, path: join(root, 'web'), worktreesPath, worktreeFiles: [] };
   }
   function floorWith(department: DepartmentConfig): FloorConfig[] {
     return [{ id: 'f', name: 'Floor', style: 'office', departments: [department] }];
@@ -198,8 +197,8 @@ describe('readReviews', () => {
     expect(result.map((item) => item.phase)).toEqual(['approved']);
   });
 
-  it('reads a department without worktreesPath', async () => {
-    const department = webDepartment();
+  it('reads a review when worktreesPath does not exist', async () => {
+    const department = webDepartment(join(root, 'missing-worktrees'));
     await writeReview(department.path, review({ branch: 'feat/no-worktrees' }));
     const result = await readReviews(floorWith(department), now);
     expect(result.map((item) => item.id)).toEqual(['web:feat/no-worktrees']);

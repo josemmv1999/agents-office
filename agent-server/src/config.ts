@@ -1,9 +1,13 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { FLOOR_STYLES, type Department, type FloorStyle } from '@agent-office/shared';
 import { isRecord } from './guards.ts';
 
-export type DepartmentConfig = Department & { path: string; worktreesPath?: string };
+export type DepartmentConfig = Department & {
+  path: string;
+  worktreesPath: string;
+  worktreeFiles: string[];
+};
 export interface FloorConfig { id: string; name: string; style: FloorStyle; departments: DepartmentConfig[] }
 export interface AppConfig {
   port: number;
@@ -79,6 +83,33 @@ function parsePath(value: unknown, label: string, kind: 'file' | 'directory', er
   errors.push(`${label} does not exist or is not a ${kind}`);
   return null;
 }
+function fail(errors: string[], message: string): null { errors.push(message); return null; }
+function reject(errors: string[], message: string): string[] { errors.push(message); return []; }
+function parseWorktreesPath(value: unknown, label: string, defaultPath: string, errors: string[]): string | null {
+  if (value === undefined) return defaultPath;
+  if (typeof value !== 'string' || !isAbsolute(value)) return fail(errors, `${label} must be an absolute path`);
+  if (existsSync(value) && !statSync(value).isDirectory()) return fail(errors, `${label} is not a directory`);
+  return value;
+}
+function isInsideDepartment(departmentPath: string, entry: string): boolean {
+  if (isAbsolute(entry)) return false;
+  if (entry.split(/[\\/]/).includes('..')) return false;
+  const rel = relative(resolve(departmentPath), resolve(departmentPath, entry));
+  if (rel === '') return false;
+  if (isAbsolute(rel)) return false;
+  if (rel === '..') return false;
+  return !rel.startsWith(`..${sep}`);
+}
+function parseWorktreeFiles(value: unknown, label: string, departmentPath: string, errors: string[]): string[] | null {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) return fail(errors, `${label} must be an array`);
+  return value.flatMap((entry, index) => {
+    const at = `${label}[${index}]`;
+    if (typeof entry !== 'string' || !entry.trim()) return reject(errors, `${at} must be a non-empty string`);
+    if (!isInsideDepartment(departmentPath, entry)) return reject(errors, `${at} must be a path inside the department`);
+    return [entry];
+  });
+}
 function parseDepartment(value: unknown, label: string, ids: Set<string>, errors: string[]): DepartmentConfig | null {
   if (!isRecord(value)) {
     errors.push(`${label} must be an object`);
@@ -87,20 +118,24 @@ function parseDepartment(value: unknown, label: string, ids: Set<string>, errors
   const id = parseSlug(value.id, `${label}.id`, ids, errors);
   const name = parseName(value.name, `${label}.name`, errors);
   const path = parsePath(value.path, `${label}.path`, 'directory', errors);
+  const basePath = path === null ? null : resolve(path);
   const worktreesPath =
-    value.worktreesPath === undefined
-      ? undefined
-      : parsePath(value.worktreesPath, `${label}.worktreesPath`, 'directory', errors);
+    basePath === null
+      ? null
+      : parseWorktreesPath(value.worktreesPath, `${label}.worktreesPath`, `${basePath}-wt`, errors);
+  const worktreeFiles =
+    path === null ? null : parseWorktreeFiles(value.worktreeFiles, `${label}.worktreeFiles`, path, errors);
   if (
     id === null ||
     name === null ||
     path === null ||
-    worktreesPath === null
+    worktreesPath === null ||
+    worktreeFiles === null
   ) {
     return null;
   }
   const isGitRepo = existsSync(join(path, '.git'));
-  return worktreesPath === undefined ? { id, name, isGitRepo, path } : { id, name, isGitRepo, path, worktreesPath };
+  return { id, name, isGitRepo, path, worktreesPath, worktreeFiles };
 }
 function parseFloor(
   value: unknown,

@@ -47,9 +47,7 @@ function isWithin(parent: string, child: string): boolean {
   return child === parent || child.startsWith(prefix);
 }
 function departmentPaths(department: DepartmentConfig): string[] {
-  return department.worktreesPath === undefined
-    ? [department.path]
-    : [department.path, department.worktreesPath];
+  return [department.path, department.worktreesPath];
 }
 export function assignDepartment(cwd: string, floors: readonly FloorConfig[]): string | null {
   const normalizedCwd = normalizePath(cwd);
