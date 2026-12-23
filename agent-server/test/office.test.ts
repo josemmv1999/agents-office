@@ -14,6 +14,9 @@ const raw = JSON.stringify([
   { id: 'a', cwd: web, kind: 'background', startedAt: 10, state: 'working', name: 'agent' },
   { id: 'i', cwd: web, kind: 'interactive', startedAt: 11, state: 'working' },
 ]);
+const rawSecond = JSON.stringify([
+  { id: 'b', cwd: web, kind: 'background', startedAt: 10, state: 'working', name: 'agent' },
+]);
 const opencodeOptions = { opencodePath: 'opencode.exe', queryOpenCode: async () => null };
 const opencodeSession = {
   id: 'ses_oc1',
@@ -76,6 +79,92 @@ describe('createOfficeService', () => {
     await service.getSnapshot();
     expect(calls).toBe(2);
     expect(opencodeCalls).toBe(2);
+  });
+
+  it('drops the cache and queries again inside it on refresh', async () => {
+    let calls = 0;
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: async () => {
+        calls += 1;
+        return raw;
+      },
+      now: () => 1000,
+    });
+    await service.getSnapshot();
+    await service.refresh();
+    expect(calls).toBe(2);
+  });
+
+  it('starts a second CLI query on refresh while the first is still pending', async () => {
+    let resolveFirst: (value: string) => void = () => {};
+    let calls = 0;
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: () => {
+        calls += 1;
+        if (calls === 1) return new Promise<string>((resolve) => { resolveFirst = resolve; });
+        return Promise.resolve(rawSecond);
+      },
+      now: () => 1000,
+    });
+    const first = service.getSnapshot();
+    const refreshed = service.refresh();
+    expect(calls).toBe(2);
+    expect((await refreshed).agents.map((agent) => agent.id)).toEqual(['b']);
+    resolveFirst(raw);
+    await first;
+  });
+
+  it('keeps the refreshed result when the older query ends after it', async () => {
+    let resolveFirst: (value: string) => void = () => {};
+    let calls = 0;
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake,
+      runCli: () => {
+        calls += 1;
+        if (calls === 1) return new Promise<string>((resolve) => { resolveFirst = resolve; });
+        return Promise.resolve(rawSecond);
+      },
+      now: () => 1000,
+    });
+    const first = service.getSnapshot();
+    await service.refresh();
+    resolveFirst(raw);
+    await first;
+    expect((await service.getSnapshot()).agents.map((agent) => agent.id)).toEqual(['b']);
+  });
+
+  it('does not pass the older query to keep-awake when it ends after refresh', async () => {
+    let resolveFirst: (value: string) => void = () => {};
+    let calls = 0;
+    const updates: (readonly Agent[])[] = [];
+    const service = createOfficeService({
+      claudePath: 'claude.exe',
+      ...opencodeOptions,
+      floors,
+      keepAwake: { update: (agents) => updates.push(agents) },
+      runCli: () => {
+        calls += 1;
+        if (calls === 1) return new Promise<string>((resolve) => { resolveFirst = resolve; });
+        return Promise.resolve(rawSecond);
+      },
+      now: () => 1000,
+    });
+    const first = service.getSnapshot();
+    await service.refresh();
+    resolveFirst(raw);
+    await first;
+    expect(updates.map((agents) => agents.map((agent) => agent.id))).toEqual([['b']]);
   });
 
   it('shares a single CLI call between concurrent requests', async () => {

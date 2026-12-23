@@ -25,6 +25,7 @@ export interface OfficeServiceOptions {
 }
 export interface OfficeService {
   getSnapshot(): Promise<OfficeSnapshot>;
+  refresh(): Promise<OfficeSnapshot>;
 }
 function emptyOpenCode(): OpenCodeResult {
   return { sessions: [], runningIds: [], permissionIds: [] };
@@ -54,8 +55,9 @@ export function createOfficeService(options: OfficeServiceOptions): OfficeServic
   const floorsSnapshot = publicFloors(floors);
   let cached: CachedOffice | null = null;
   let inFlight: Promise<CachedOffice> | null = null;
+  let version = 0;
 
-  async function load(): Promise<CachedOffice> {
+  async function load(startedVersion: number): Promise<CachedOffice> {
     const claude = runCli(claudePath).then(parseCliAgents);
     const opencode = queryOpenCode(opencodePath)
       .then((result) => result ?? emptyOpenCode())
@@ -73,19 +75,33 @@ export function createOfficeService(options: OfficeServiceOptions): OfficeServic
       ...toAgents(parsedClaude, floors),
       ...toOpenCodeAgents(opencodeResult, floors, updatedAt),
     ];
-    cached = { agents, reviews: reviewList, updatedAt };
-    keepAwake.update(agents, reviewList);
-    return cached;
+    const office = { agents, reviews: reviewList, updatedAt };
+    if (startedVersion === version) {
+      cached = office;
+      keepAwake.update(agents, reviewList);
+    }
+    return office;
   }
   function toSnapshot(office: CachedOffice): OfficeSnapshot {
     return { floors: floorsSnapshot, agents: office.agents, reviews: office.reviews, updatedAt: office.updatedAt };
   }
+  function startLoad(): Promise<CachedOffice> {
+    const startedVersion = version;
+    const promise: Promise<CachedOffice> = load(startedVersion).finally(() => {
+      if (inFlight === promise) inFlight = null;
+    });
+    inFlight = promise;
+    return promise;
+  }
   function getSnapshot(): Promise<OfficeSnapshot> {
     if (cached !== null && now() - cached.updatedAt < CACHE_TTL_MS) return Promise.resolve(toSnapshot(cached));
-    inFlight ??= load().finally(() => {
-      inFlight = null;
-    });
+    inFlight ??= startLoad();
     return inFlight.then(toSnapshot);
   }
-  return { getSnapshot };
+  function refresh(): Promise<OfficeSnapshot> {
+    cached = null;
+    version += 1;
+    return startLoad().then(toSnapshot);
+  }
+  return { getSnapshot, refresh };
 }

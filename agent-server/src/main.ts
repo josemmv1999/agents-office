@@ -4,6 +4,7 @@ import { ConfigError, loadConfig } from './config.ts';
 import { createKeepAwake } from './keep-awake.ts';
 import { createOfficeService } from './office.ts';
 import { HOST, startServer } from './server.ts';
+import { createTaskLauncher } from './tasks.ts';
 
 const defaultConfig = fileURLToPath(new URL('../config.local.json', import.meta.url));
 const POLL_INTERVAL_MS = 30_000;
@@ -17,10 +18,18 @@ try {
     floors: config.floors,
     keepAwake,
   });
+  const launchTask = createTaskLauncher({
+    claudePath: config.claudePath,
+    floors: config.floors,
+    onLaunched: () => {
+      office.refresh().catch(() => console.error('Office refresh failed'));
+    },
+  }).launch;
   await startServer(config.port, {
     allowedOrigins: config.allowedOrigins,
     getOffice: office.getSnapshot,
     suggest: (task) => suggest(config.claudePath, task),
+    launchTask,
   });
   const poll = () => {
     office.getSnapshot().catch(() => console.error('Office poll failed'));
